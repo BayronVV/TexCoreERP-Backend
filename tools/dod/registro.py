@@ -27,12 +27,29 @@ BACKEND = HERE.parents[1]
 OWNER = "BayronVV"
 REPOS = {"backend": "TexCoreERP-Backend", "frontend": "TexCoreERP-Frontend"}
 KEY = re.compile(r"\bTE-\d+\b", re.IGNORECASE)
+REVIEW_MARK = re.compile(r"Revisi[oó]n posterior", re.IGNORECASE)
+REVIEW_RESULT = re.compile(r"Resultado:\s*\**\s*([A-ZÁÉÍÓÚ]+)", re.IGNORECASE)
+# Nombre del revisor en historias.json → usuario de GitHub (para no contar como revisión la del propio autor).
+LOGINS = {"Adrián Ortiz": "AdrianOrtizUFPS", "Bayron Vargas": "BayronVV"}
+
+
+def review_comments(pr):
+    """Revisiones posteriores al merge dejadas como comentario del PR por alguien distinto del autor: [(usuario, fecha, resultado)]."""
+    author = pr["author"]["login"]
+    found = []
+    for comment in pr.get("comments", []):
+        body, login = comment.get("body") or "", comment["author"]["login"]
+        if login == author or not REVIEW_MARK.search(body):
+            continue
+        result = REVIEW_RESULT.search(body)
+        found.append((login, comment["createdAt"][:10], (result.group(1) if result else "").upper()))
+    return found
 
 
 def merged_prs(repo):
     raw = subprocess.run(
         ["gh", "pr", "list", "-R", f"{OWNER}/{repo}", "--state", "merged", "--limit", "500",
-         "--json", "number,title,headRefName,baseRefName,mergedAt,author,reviews,url"],
+         "--json", "number,title,headRefName,baseRefName,mergedAt,author,reviews,comments,url"],
         capture_output=True, text=True, encoding="utf-8", check=True,
     ).stdout
     prs = json.loads(raw)
@@ -40,6 +57,7 @@ def merged_prs(repo):
         pr["claves"] = {k.upper() for k in KEY.findall(f"{pr['title']} {pr['headRefName']}")}
         author = pr["author"]["login"]
         pr["aprobado_por"] = sorted({r["author"]["login"] for r in pr["reviews"] if r["state"] == "APPROVED" and r["author"]["login"] != author})
+        pr["revision_posterior"] = review_comments(pr)
     return prs
 
 
@@ -52,21 +70,28 @@ def in_main(repo_dir, sha):
 
 def evaluate(story, prs_by_repo, dirs):
     keys = {story["clave"], *story.get("subtareas", [])}
-    own, main, reviewers = [], [], set()
+    review = story.get("revision") or {}
+    review_ok = (review.get("resultado") or "").upper() in ("APROBADA", "APROBADO")
+    json_login = LOGINS.get(review.get("revisor"))
+    own, main, reviewers, unreviewed = [], [], set(), []
     for repo, prs in prs_by_repo.items():
         for pr in prs:
             if not keys & pr["claves"]:
                 continue
             if pr["baseRefName"] == "pruebas" and pr["headRefName"] not in ("main", "pruebas"):
-                own.append(f"{repo[0].upper()}#{pr['number']}")
-                reviewers.update(pr["aprobado_por"])
+                label = f"{repo[0].upper()}#{pr['number']}"
+                own.append(label)
+                by_comment = {f"{login} ({day})" for login, day, result in pr["revision_posterior"] if result.startswith("APROBAD")}
+                by_json = review_ok and json_login and json_login != pr["author"]["login"]
+                if pr["aprobado_por"] or by_comment or by_json:
+                    reviewers.update(pr["aprobado_por"] or by_comment or {f"{review['revisor']} ({review.get('fecha') or 's. f.'})"})
+                else:
+                    unreviewed.append(label)
             elif pr["baseRefName"] == "main":
                 main.append(f"{repo[0].upper()}#{pr['number']}")
     commits = story.get("commits") or {}
     merged_without_pr = bool(commits) and all(in_main(dirs[repo], sha) for repo, shas in commits.items() for sha in shas)
-    review = story.get("revision") or {}
-    review_ok = (review.get("resultado") or "").upper() in ("APROBADA", "APROBADO")
-    reviewed = bool(reviewers) or review_ok
+    reviewed = (bool(own) and not unreviewed) or (not own and review_ok)
     integrated = bool(main) or merged_without_pr
     accepted = bool(story.get("aceptacion_po"))
     missing = []
@@ -84,9 +109,9 @@ def evaluate(story, prs_by_repo, dirs):
         missing.append("aceptación del PO")
     return {
         "pr_propio": ", ".join(own) or ("sin PR propio (merge directo)" if merged_without_pr else "—"),
-        "revision": (f"aprobada en GitHub por {', '.join(sorted(reviewers))}" if reviewers else
-                     f"{review.get('tipo', 'documentada')}: {review.get('revisor', 'por asignar')} · "
-                     f"{review.get('resultado') or 'pendiente'}{' (' + review['fecha'] + ')' if review.get('fecha') else ''}"),
+        "revision": (f"{review.get('tipo', 'documentada')}: {', '.join(sorted(reviewers)) or review.get('revisor', 'por asignar')}"
+                     + (f" · sin revisar: {', '.join(unreviewed)}" if unreviewed else "")
+                     + ("" if reviewed or unreviewed else " · pendiente")),
         "main": ", ".join(main) or ("dentro de otro PR" if merged_without_pr else "—"),
         "desplegado": "Sí (Render despliega main)" if integrated else "No",
         "aceptacion": story.get("aceptacion_po") or "Pendiente",

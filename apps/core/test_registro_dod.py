@@ -12,9 +12,12 @@ registro = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(registro)
 
 
-def pr(number, base, head, title, approvals=()):
+def pr(number, base, head, title, approvals=(), author="BayronVV", comments=()):
     keys = {key.upper() for key in registro.KEY.findall(f"{title} {head}")}
-    return {"number": number, "baseRefName": base, "headRefName": head, "claves": keys, "aprobado_por": list(approvals)}
+    data = {"number": number, "baseRefName": base, "headRefName": head, "claves": keys, "aprobado_por": list(approvals),
+            "author": {"login": author}, "comments": list(comments)}
+    data["revision_posterior"] = registro.review_comments(data)
+    return data
 
 
 STORY = {"clave": "TE-1", "criterios": "Jira", "pruebas": ["t.py"], "aceptacion_po": "2026-11-30", "revision": {"revisor": "Otro", "resultado": None}}
@@ -35,9 +38,22 @@ class RegistroDodTests(SimpleTestCase):
         self.assertEqual(row["faltante"], ["revisión", "aceptación del PO"])
 
     def test_la_revision_documentada_aprobada_cuenta(self):
-        story = {**STORY, "revision": {"revisor": "Otro", "resultado": "APROBADA", "fecha": "2026-11-29"}}
+        story = {**STORY, "revision": {"revisor": "Adrián Ortiz", "resultado": "APROBADA", "fecha": "2026-11-29"}}
         row = self.evaluate(story, [pr(1, "pruebas", "TE-1", "TE-1: algo"), pr(2, "main", "pruebas", "TE-1: algo")])
         self.assertTrue(row["completa"], row["faltante"])
+        own = self.evaluate(story, [pr(1, "pruebas", "TE-1", "TE-1: algo", author="AdrianOrtizUFPS"), pr(2, "main", "pruebas", "TE-1: algo")])
+        self.assertIn("revisión", own["faltante"])  # el autor no se revisa a sí mismo
+
+    def test_el_comentario_de_revision_posterior_de_otro_cuenta(self):
+        comment = {"author": {"login": "BayronVV"}, "createdAt": "2026-11-29T10:00:00Z",
+                   "body": "Revisión posterior (TE-186)\nHistoria: TE-1\nResultado: APROBADA"}
+        mine = {"author": {"login": "AdrianOrtizUFPS"}, "createdAt": "2026-11-29T10:00:00Z", "body": "Revisión posterior\nResultado: APROBADA"}
+        reviewed = pr(1, "pruebas", "TE-1", "TE-1: algo", author="AdrianOrtizUFPS", comments=[comment])
+        self_review = pr(3, "pruebas", "TE-1", "TE-1: otra", author="AdrianOrtizUFPS", comments=[mine])
+        row = self.evaluate(STORY, [reviewed, pr(2, "main", "pruebas", "TE-1: algo")])
+        self.assertTrue(row["completa"], row["faltante"])
+        mixed = self.evaluate(STORY, [reviewed, self_review, pr(2, "main", "pruebas", "TE-1: algo")])
+        self.assertIn("revisión", mixed["faltante"])  # cada PR de la historia necesita su revisor distinto del autor
 
     def test_sin_pr_propio_ni_integracion(self):
         row = self.evaluate(STORY, [])

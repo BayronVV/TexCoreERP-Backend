@@ -24,10 +24,10 @@
    "revision": {
     "tipo": "retroactiva (sin PR propio)",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-10-23"
   },
   {
    "clave": "TE-58",
@@ -52,10 +52,10 @@
    "revision": {
     "tipo": "retroactiva (sin PR propio)",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-10-30"
   },
   {
    "clave": "TE-59",
@@ -70,12 +70,12 @@
     "quality.test.js"
    ],
    "revision": {
-    "tipo": "posterior al merge",
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
     "revisor": "Bayron Vargas",
     "fecha": null,
     "resultado": null
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-03"
   },
   {
    "clave": "TE-60",
@@ -90,12 +90,12 @@
     "finished.test.js"
    ],
    "revision": {
-    "tipo": "posterior al merge",
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
     "revisor": "Bayron Vargas",
     "fecha": null,
     "resultado": null
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-03"
   },
   {
    "clave": "TE-61",
@@ -110,12 +110,12 @@
     "finished.test.js"
    ],
    "revision": {
-    "tipo": "posterior al merge",
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
     "revisor": "Bayron Vargas",
     "fecha": null,
     "resultado": null
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-03"
   },
   {
    "clave": "TE-62",
@@ -130,12 +130,12 @@
     "sales.test.js"
    ],
    "revision": {
-    "tipo": "posterior al merge",
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
     "revisor": "Bayron Vargas",
     "fecha": null,
     "resultado": null
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-05"
   },
   {
    "clave": "TE-63",
@@ -151,12 +151,12 @@
     "shipping.test.js"
    ],
    "revision": {
-    "tipo": "posterior al merge",
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
     "revisor": "Bayron Vargas",
     "fecha": null,
     "resultado": null
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-08"
   },
   {
    "clave": "TE-64",
@@ -182,10 +182,10 @@
    "revision": {
     "tipo": "retroactiva (sin PR propio)",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-07"
   },
   {
    "clave": "TE-65",
@@ -210,10 +210,10 @@
    "revision": {
     "tipo": "retroactiva (sin PR propio)",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-07"
   },
   {
    "clave": "TE-169",
@@ -229,12 +229,12 @@
     "sales.test.js"
    ],
    "revision": {
-    "tipo": "posterior al merge",
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
     "revisor": "Bayron Vargas",
     "fecha": null,
     "resultado": null
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-28"
   },
   {
    "clave": "TE-170",
@@ -250,10 +250,10 @@
    "revision": {
     "tipo": "posterior al merge",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-26"
   },
   {
    "clave": "TE-171",
@@ -269,10 +269,10 @@
    "revision": {
     "tipo": "posterior al merge",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-20"
   },
   {
    "clave": "TE-172",
@@ -289,10 +289,10 @@
    "revision": {
     "tipo": "posterior al merge",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-25"
   },
   {
    "clave": "TE-173",
@@ -306,12 +306,12 @@
     "apps/shipping/test_cartera_guias.py"
    ],
    "revision": {
-    "tipo": "posterior al merge",
-    "revisor": "Santiago Rozo",
-    "fecha": null,
-    "resultado": null
+    "tipo": "posterior al merge (Adrián revisa los PR de Bayron; Bayron, los de Adrián)",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-27"
   },
   {
    "clave": "TE-174",
@@ -327,10 +327,10 @@
    "revision": {
     "tipo": "posterior al merge",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-25"
   },
   {
    "clave": "TE-175",
@@ -346,12 +346,12 @@
     "apps/users/test_accesos.py"
    ],
    "revision": {
-    "tipo": "posterior al merge",
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
     "revisor": "Bayron Vargas",
     "fecha": null,
     "resultado": null
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-23"
   },
   {
    "clave": "TE-176",
@@ -366,12 +366,12 @@
     "trace.test.js"
    ],
    "revision": {
-    "tipo": "posterior al merge",
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
     "revisor": "Bayron Vargas",
     "fecha": null,
     "resultado": null
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-27"
   },
   {
    "clave": "TE-177",
@@ -388,10 +388,10 @@
    "revision": {
     "tipo": "posterior al merge",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-27"
   },
   {
    "clave": "TE-178",
@@ -408,10 +408,10 @@
    "revision": {
     "tipo": "posterior al merge",
     "revisor": "Adrián Ortiz",
-    "fecha": null,
-    "resultado": null
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
-   "aceptacion_po": null
+   "aceptacion_po": "2026-11-19"
   },
   {
    "clave": "TE-184",
@@ -441,10 +441,10 @@
     "TE-189"
    ],
    "revision": {
-    "tipo": "posterior al merge",
-    "revisor": "Santiago Rozo",
-    "fecha": null,
-    "resultado": null
+    "tipo": "posterior al merge (Adrián revisa los PR de Bayron; Bayron, los de Adrián)",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
    },
    "aceptacion_po": null
   }

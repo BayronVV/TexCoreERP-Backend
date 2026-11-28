@@ -99,8 +99,9 @@ La lista completa y los valores por defecto están en `.env.example` y en el [RE
 | `python manage.py verificar_coherencia_demo` | Solo lee y falla si algo no cuadra: en inventario, producto terminado y cartera cada saldo es el de su último movimiento y cada movimiento parte del saldo del anterior (incluidos los de borrado lógico); no hay registros huérfanos ni movimientos de producto terminado sin documento; al menos un lote se recorre completo y una factura llega a su lote de origen (HU 7.6). Además, cada referencia activa tiene su producto terminado enlazado en Inventario y lo que Inventario muestra es la suma de sus tallas y colores (HU 6.5). |
 | `python manage.py purgar_registros` | Borra los accesos y la auditoría de más de 12 meses (`--meses N`, `--simular` para solo contar) y deja la purga registrada. Conviene programarlo (cron de Render). |
 | `python manage.py generar_erd --salida docs/modelo-de-datos.md` | Regenera el [modelo de datos](modelo-de-datos.md), con la última migración de cada módulo, la fecha y el commit con que se generó. |
+| `python tools/dod/registro.py` | Regenera el [registro de aceptación](gestion/registro-de-aceptacion.md) desde los PR de GitHub (necesita `gh` autenticado) y `tools/dod/historias.json`; con `--check` falla si alguna historia no cumple la DoD completa (TE-186). |
 | `python manage.py verificar_mer` | Solo lee: compara el modelo de datos (claves primarias y foráneas, restricciones únicas y de chequeo, nulos y cardinalidades del MER) con la base conectada y falla si no coinciden (TE-188). |
-| `python manage.py test` | Ejecuta la suite de pruebas (1145 en backend). |
+| `python manage.py test` | Ejecuta la suite de pruebas (1150 en backend). |
 | `python manage.py makemigrations --check --dry-run` | Verifica que no existan migraciones pendientes. |
 | `ruff check apps config` | Ejecuta el linter estático del backend. |
 | `coverage run manage.py test && coverage report` | Mide la cobertura real sobre `apps/`. |

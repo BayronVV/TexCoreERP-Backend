@@ -35,3 +35,6 @@ site/
 coverage.xml
 htmlcov/
 .ruff_cache/
+
+# Respaldos de la base SQLite local de desarrollo
+db.sqlite3.*

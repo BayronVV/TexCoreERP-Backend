@@ -6,7 +6,7 @@ from django.test import TestCase, override_settings
 from apps.core.testing import make_user
 from apps.quality.models import Inspeccion
 
-from .models import IngresoTerminado, MovimientoTerminado, StockTerminado
+from .models import IngresoMarra, IngresoTerminado, MovimientoTerminado, OrdenReproceso, StockTerminado
 
 
 @override_settings(DEBUG=True)
@@ -30,8 +30,10 @@ class DemoFinishedTests(TestCase):
         self.assertEqual((entry.inspeccion_id, entry.aptas), (inspection.id, inspection.aptas))
         self.assertEqual(entry.recibido_por.role_id, "SECRETARIA")
         self.assertEqual(sum(line.cantidad for line in entry.lineas.all()), inspection.aptas)
-        self.assertEqual(sum(row.cantidad for row in StockTerminado.objects.all()), inspection.aptas)
-        self.assertEqual(MovimientoTerminado.objects.count(), entry.lineas.count())
+        repaired = sum(order.reparadas for order in OrdenReproceso.objects.all())  # HU 6.4: las reparadas vuelven a primera
+        self.assertEqual(sum(row.cantidad for row in StockTerminado.objects.all()), inspection.aptas + repaired)
+        self.assertEqual(MovimientoTerminado.objects.count(), entry.lineas.count() + (1 if repaired else 0))
+        self.assertEqual(IngresoMarra.objects.get().marras, inspection.marras)  # las marras quedan en liquidación
 
     def test_es_idempotente(self):
         self.seed()

@@ -49,7 +49,7 @@ class Proveedor(BaseModel):
 
 ### Libros de solo inserción (TE-188)
 
-Los tres libros de movimientos —kardex de inventario (`inventario_movimiento`), libro de producto terminado (`terminado_movimiento`) y libro de cartera (`ventas_movimiento_cartera`)— **solo se insertan**: una fila no se edita ni se borra, ni lógica ni físicamente. Una anulación, devolución o corrección deja un **movimiento nuevo** con el signo contrario, así que el saldo de cualquier fecha se reconstruye sumando el libro.
+Los cuatro libros de movimientos —kardex de inventario (`inventario_movimiento`), libro de producto terminado (`terminado_movimiento`), libro de marras en liquidación (`terminado_movimiento_marra`, HU 6.4) y libro de cartera (`ventas_movimiento_cartera`)— **solo se insertan**: una fila no se edita ni se borra, ni lógica ni físicamente. Una anulación, devolución o corrección deja un **movimiento nuevo** con el signo contrario, así que el saldo de cualquier fecha se reconstruye sumando el libro.
 
 | Capa | Qué frena |
 |---|---|

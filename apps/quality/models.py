@@ -49,6 +49,16 @@ class Inspeccion(BaseModel):
     observaciones = models.CharField(max_length=500, blank=True)
     inspector = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True)
     fecha = models.DateField()
+    # Valoración (HU 6.4, TE-169): pesos enteros; nulos cuando el costo está incompleto (no se inventan valores).
+    costo_fabrica_unitario = models.PositiveBigIntegerField(null=True, blank=True, help_text="Costo real por prenda del lote")
+    costo_apta = models.PositiveBigIntegerField(null=True, blank=True, help_text="Costo del lote absorbido por cada apta")
+    valor_remate_total = models.PositiveBigIntegerField(null=True, blank=True, help_text="Marras × precio de remate (valor en libros 0)")
+    costo_completo = models.BooleanField(default=False)
+    advertencias = models.CharField(max_length=500, blank=True)
+    # Anulación (inspección mal digitada): se anula con motivo y se vuelve a registrar; la anulada queda con borrado lógico.
+    anulada_en = models.DateTimeField(null=True, blank=True)
+    anulada_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, blank=True)
+    motivo_anulacion = models.CharField(max_length=255, blank=True)
 
     class Meta:
         db_table = "calidad_inspeccion"
@@ -73,6 +83,7 @@ class MarraDetalle(BaseModel):
     corregible = models.BooleanField(default=False)
     cantidad = models.PositiveIntegerField()
     nota = models.CharField(max_length=255, blank=True)
+    precio_remate_unitario = models.PositiveBigIntegerField(null=True, blank=True, help_text="Costo de fábrica por prenda (TE-169)")
 
     class Meta:
         db_table = "calidad_marra_detalle"

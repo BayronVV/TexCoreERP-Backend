@@ -28,7 +28,7 @@ backend/
 └── .env.example       # Plantilla de variables de entorno (sin secretos)
 ```
 
-Son 9 apps con modelos (56 tablas) más `reports`, que solo lee dos vistas SQL materializadas. Los módulos nuevos
+Son 9 apps con modelos (61 tablas) más `reports`, que solo lee dos vistas SQL materializadas. Los módulos nuevos
 se agregan como `apps/<modulo>/` y se registran en `INSTALLED_APPS`.
 
 **Estado: Sprint 4 en cierre** (Sprints 1–3 cerrados + entregas Sprint 4: compras `TE-178`, inventario/lavandería `TE-170`/`TE-171`/`TE-172`, seguridad/observabilidad/CI `TE-175`/`TE-179`/`TE-180`/`TE-181`, costo de fábrica `TE-174`, cartera-guías `TE-173`, reportes/filtros `TE-177`, sustentación `TE-187` y documentación `TE-182`).
@@ -328,7 +328,7 @@ App `apps/quality`. Todo bajo `/api/calidad/`. Ver requiere `calidad.ver`; crear
 | `GET pendientes/` | Lotes devueltos de lavandería por inspeccionar, con lo recibido conforme. |
 | `GET/POST inspecciones/`, `GET inspecciones/<id>/` | Inspección `INS-0001` de un lote: aptas + marras desglosadas por defecto = recibidas conformes. Una por lote (doble inspección: 409) y sin `PUT`/`DELETE` (RF20). |
 
-Limitaciones: sin reproceso, sin valoración de las marras, sin muestreo AQL y sin corrección de una inspección mal digitada. Detalle en [`docs/modulos.md`](docs/modulos.md).
+Desde la HU 6.4 (TE-169) la inspección queda **valorada** (costo por apta y precio de remate de las marras), se puede **anular con motivo** si se digitó mal y las marras van a **liquidación** y, si son corregibles, a **reproceso** (un intento). Limitación: sin muestreo AQL. Detalle en [`docs/modulos.md`](docs/modulos.md).
 
 ## Producto terminado (HU 6.2 y 6.3)
 
@@ -342,7 +342,7 @@ App `apps/finished`. Todo bajo `/api/terminado/`. Ver requiere `producto_termina
 | `GET movimientos/` | Libro de solo inserción (`ENTRADA_PRODUCCION`, `AJUSTE`, `SALIDA_VENTA` y `DEVOLUCION_VENTA`) con saldo antes y después. |
 | `GET/POST ajustes/`, `GET ajustes/<id>/`, `GET metadatos/` | Ajuste manual `AJT-0001` contra el conteo físico (HU 6.3): solo lo que cambia, con motivo, observación, comprobante y token anti doble clic; si el saldo cambió desde que se leyó responde `409`. Sin `PUT`/`DELETE`: un ajuste equivocado se corrige con otro. |
 
-Todo es una transacción con la inspección bloqueada; el saldo nunca es negativo. Las marras no entran a este saldo. Limitaciones: sin reversa de ingresos (se corrige con un ajuste manual), sin ubicaciones controladas (solo texto libre), sin reservas ni valorización, sin recepción parcial, sin notificación por correo y las marras siguen sin inventario (HU 6.4). Detalle en [`docs/modulos.md`](docs/modulos.md).
+Todo es una transacción con la inspección bloqueada; el saldo nunca es negativo. Las marras no entran a este saldo. Limitaciones: sin reversa de ingresos (se corrige con un ajuste manual), sin ubicaciones controladas (solo texto libre), sin reservas ni valorización, sin recepción parcial, y sin notificación por correo. Las marras tienen su propio inventario de liquidación (HU 6.4): ver «Marras» en [`docs/modulos.md`](docs/modulos.md). Detalle en [`docs/modulos.md`](docs/modulos.md).
 
 ## Lavandería: remisión de salida y recepción (HU 5.1 y 5.2)
 

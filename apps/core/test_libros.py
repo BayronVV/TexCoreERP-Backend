@@ -104,7 +104,7 @@ class TriggersPostgresTests(TransactionTestCase):
                 "WHERE NOT t.tgisinternal AND t.tgname LIKE %s", [r"%\_sin\_vaciar"]
             )
             truncate_triggers = {table for (table,) in cursor.fetchall()}
-        expected = {"inventario_movimiento", "terminado_movimiento", "ventas_movimiento_cartera"}
+        expected = {"inventario_movimiento", "terminado_movimiento", "ventas_movimiento_cartera", "terminado_movimiento_marra"}
         self.assertEqual(row_triggers, expected)
         self.assertEqual(truncate_triggers, expected)
 

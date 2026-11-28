@@ -13,6 +13,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from rest_framework.exceptions import ValidationError
 
 from apps.finished.models import IngresoLinea, StockTerminado
 from apps.inventory.services import next_code
@@ -122,6 +123,21 @@ class Command(BaseCommand):
                         observaciones="Entrega local en tienda", token=uuid.uuid4(),
                     )
                     invoices_count += 1
+
+            # Una venta de remate (HU 6.4): marras de liquidación al precio de remate, sin piso de costo.
+            from apps.finished.models import StockMarra
+
+            marra = StockMarra.objects.filter(cantidad__gte=1).order_by("variante_id").first()
+            buyer = Cliente.objects.filter(tipo=catalog.CLIENT_WHOLESALE).first()
+            if marra is not None and buyer is not None:
+                try:
+                    invoicing.issue_invoice(
+                        user=seller, cliente=buyer.id, lineas=[{"variante": marra.variante_id, "cantidad": 1, "es_marra": True}],
+                        observaciones="Remate de marra de demostración", token=uuid.uuid4(),
+                    )
+                    invoices_count += 1
+                except ValidationError as error:  # sin precio de remate (valoración incompleta) no se remata
+                    self.stdout.write(f"No se registró la venta de remate de demostración: {error}")
 
         SaldoFinanciero.objects.get_or_create(nombre="Caja General", defaults={"saldo_actual": 0})
         self.stdout.write(self.style.SUCCESS(f"Clientes nuevos: {clients}. Referencias con precio nuevo: {priced}. Facturas demo creadas: {invoices_count}."))

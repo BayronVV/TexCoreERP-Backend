@@ -180,6 +180,75 @@ def _returns_by_seller(filters):
     return rows
 
 
+def _marras_summary(filters):
+    """Marras, reproceso y remate (HU 6.4, TE-169), en vivo sobre los registros (no sobre las vistas materializadas).
+
+    - `fpy_pct` (*first pass yield*): aptas a la primera ÷ inspeccionadas. `aprovechamiento_pct` suma las reparadas en reproceso.
+    - `tasa_recuperacion_pct`: reparadas ÷ enviadas a reproceso cerrado.
+    - `recuperacion_remate`: lo facturado por marras (facturas emitidas), ingreso aparte que no baja el costo de las aptas.
+    """
+    from apps.finished.models import OrdenReproceso
+    from apps.finished.catalog import REWORK_CLOSED
+    from apps.quality.models import Inspeccion, MarraDetalle
+    from apps.sales.models import DetalleVenta
+
+    inspections = Inspeccion.objects.all()
+    details = MarraDetalle.objects.all()
+    reworks = OrdenReproceso.objects.filter(estado=REWORK_CLOSED)
+    sales = DetalleVenta.objects.filter(es_marra=True, factura__estado=sales_catalog.STATUS_ISSUED)
+    if filters["desde"]:
+        inspections, details = inspections.filter(fecha__gte=filters["desde"]), details.filter(inspeccion__fecha__gte=filters["desde"])
+        reworks, sales = reworks.filter(fecha__gte=filters["desde"]), sales.filter(factura__fecha__gte=filters["desde"])
+    if filters["hasta"]:
+        inspections, details = inspections.filter(fecha__lte=filters["hasta"]), details.filter(inspeccion__fecha__lte=filters["hasta"])
+        reworks, sales = reworks.filter(fecha__lte=filters["hasta"]), sales.filter(factura__fecha__lte=filters["hasta"])
+    if filters["referencia_id"]:
+        reference = filters["referencia_id"]
+        inspections = inspections.filter(lote__orden__referencia_id=reference)
+        details = details.filter(inspeccion__lote__orden__referencia_id=reference)
+        reworks = reworks.filter(lote__orden__referencia_id=reference)
+        sales = sales.filter(variante__referencia_id=reference)
+
+    totals = inspections.aggregate(aptas=Sum("aptas"), marras=Sum("marras"), remate=Sum("valor_remate_total"))
+    good, flawed = totals["aptas"] or 0, totals["marras"] or 0
+    inspected = good + flawed
+    rework = reworks.aggregate(enviadas=Sum("enviadas"), reparadas=Sum("reparadas"), costo=Sum("costo_reproceso"))
+    sent, fixed = rework["enviadas"] or 0, rework["reparadas"] or 0
+    sold = sales.aggregate(unidades=Sum("cantidad"), total=Sum("total"))
+
+    def pct(part, whole):
+        return round(part * 100 / whole, 1) if whole else None
+
+    return {
+        "inspeccionadas": inspected,
+        "aptas_primera": good,
+        "marras": flawed,
+        "fpy_pct": pct(good, inspected),
+        "aprovechamiento_pct": pct(good + fixed, inspected),
+        "valor_remate_inspeccionado": totals["remate"] or 0,
+        "reproceso_enviadas": sent,
+        "reproceso_reparadas": fixed,
+        "tasa_recuperacion_pct": pct(fixed, sent),
+        "costo_reproceso": rework["costo"] or 0,
+        "remate_unidades": sold["unidades"] or 0,
+        "recuperacion_remate": sold["total"] or 0,
+        "por_lavanderia": [
+            {"nombre": row["recepcion_lote__recepcion__remision__lavanderia__razon_social"], "marras": row["total"],
+             "inspeccionadas": row["inspeccionadas"], "porcentaje": pct(row["total"], row["inspeccionadas"])}
+            for row in inspections.values("recepcion_lote__recepcion__remision__lavanderia__razon_social")
+            .annotate(total=Sum("marras"), inspeccionadas=Sum("cantidad_recibida")).order_by("-total")
+        ],
+        "por_referencia": [
+            {"codigo": row["lote__orden__referencia__codigo"], "marras": row["total"]}
+            for row in inspections.values("lote__orden__referencia__codigo").annotate(total=Sum("marras")).filter(total__gt=0).order_by("-total")
+        ],
+        "por_defecto": [
+            {"defecto": row["defecto_nombre"], "corregible": row["corregible"], "marras": row["total"]}
+            for row in details.values("defecto_nombre", "corregible").annotate(total=Sum("cantidad")).order_by("-total")
+        ],
+    }
+
+
 def build_management_report(params, auto_refresh=False):
     """
     Construye el reporte analítico consolidado aplicando los filtros avanzados:
@@ -457,5 +526,6 @@ def build_management_report(params, auto_refresh=False):
         "ventas_por_referencia": ventas_por_referencia,
         "ventas_detalle": ventas_detalle,
         "devoluciones_por_vendedor": devoluciones_por_vendedor,
+        "marras": _marras_summary(filters),
     }
 

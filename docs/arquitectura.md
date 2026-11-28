@@ -99,7 +99,7 @@ cuando hay reglas de negocio, `services.py`. En `production` el motor de costeo 
 para probarlos por separado. Cada app guarda sus constantes en `catalog.py`.
 
 Las tablas llevan el prefijo de su módulo: `seguridad_`, `inventario_`, `referencias_`, `produccion_` (incluye las de lavandería), `compras_`, `calidad_`, `terminado_`, `ventas_` y `envios_`
-(ver [convenciones](convenciones-base-de-datos.md)). Son 56 tablas en 9 apps; los reportes agregan dos vistas SQL materializadas `reportes_mv_*` que no son tablas de modelo. El detalle de clases por módulo está en el [diagrama de clases de análisis](diagrama-clases.md).
+(ver [convenciones](convenciones-base-de-datos.md)). Son 61 tablas en 9 apps; los reportes agregan dos vistas SQL materializadas `reportes_mv_*` que no son tablas de modelo. El detalle de clases por módulo está en el [diagrama de clases de análisis](diagrama-clases.md).
 
 ## Patrones que se repiten
 

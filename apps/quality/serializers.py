@@ -44,7 +44,7 @@ class MarraDetalleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = MarraDetalle
-        fields = ["id", "tipo_defecto", "defecto_nombre", "corregible", "tipo", "cantidad", "nota"]
+        fields = ["id", "tipo_defecto", "defecto_nombre", "corregible", "tipo", "cantidad", "nota", "precio_remate_unitario"]
 
     def get_tipo(self, obj) -> str:
         return "CORREGIBLE" if obj.corregible else "INCORREGIBLE"
@@ -59,6 +59,7 @@ class InspeccionSerializer(serializers.ModelSerializer):
     lavanderia_nombre = serializers.SerializerMethodField()
     inspector_nombre = serializers.SerializerMethodField()
     porcentaje_marras = serializers.SerializerMethodField(help_text="Marras sobre lo recibido, en porcentaje con un decimal")
+    anulable = serializers.SerializerMethodField()
     detalle = MarraDetalleSerializer(many=True, read_only=True)
 
     class Meta:
@@ -66,7 +67,15 @@ class InspeccionSerializer(serializers.ModelSerializer):
         fields = [
             "id", "codigo", "lote", "lote_codigo", "orden", "orden_codigo", "referencia_nombre", "lavanderia_nombre", "fecha",
             "cantidad_recibida", "aptas", "marras", "porcentaje_marras", "observaciones", "inspector_nombre", "detalle", "created_at",
+            "costo_fabrica_unitario", "costo_apta", "valor_remate_total", "costo_completo", "advertencias", "anulable",
         ]
+
+    def get_anulable(self, obj) -> bool:
+        """Sin consumo posterior (ingreso, liquidación ni reproceso): se puede anular para volver a registrarla."""
+        used = getattr(obj, "consumida", None)
+        if used is None:
+            used = obj.ingresos.exists() or obj.ingresos_marra.exists() or obj.reprocesos.exists()
+        return obj.anulada_en is None and not used
 
     def get_lavanderia_nombre(self, obj) -> str:
         return obj.recepcion_lote.recepcion.remision.lavanderia.razon_social
@@ -110,3 +119,8 @@ class PendienteSerializer(serializers.Serializer):
     recepcion_codigo = serializers.CharField()
     fecha_recepcion = serializers.DateField()
     cantidad_recibida = serializers.IntegerField(help_text="Prendas recibidas conformes: lo que se inspecciona")
+
+
+class AnulacionInspeccionInputSerializer(serializers.Serializer):
+    """Motivo de la anulación de una inspección mal digitada (10 a 255 caracteres)."""
+    motivo = serializers.CharField(max_length=255)

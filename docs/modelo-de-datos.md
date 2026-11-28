@@ -2,10 +2,10 @@
 
 > Generado automáticamente con `python manage.py generar_erd --salida docs/modelo-de-datos.md`.
 > No lo edites a mano: vuelve a generarlo cuando cambie un modelo.
-> Esquema de las migraciones: users 0018, inventory 0008, references 0003, production 0007, purchasing 0002, quality 0001, finished 0003, sales 0005, shipping 0002.
-> Generado el 2026-11-28 desde el commit `e96e566`.
+> Esquema de las migraciones: users 0018, inventory 0008, references 0003, production 0007, purchasing 0002, quality 0002, finished 0004, sales 0006, shipping 0002.
+> Generado el 2026-11-28 desde el commit `b221dc1`.
 
-El modelo tiene **56 tablas** de negocio en 9 módulos, más dos vistas materializadas de reportes. Todas las tablas de negocio heredan de `BaseModel` y por eso incluyen además `created_at`, `updated_at` y `deleted_at` (borrado lógico; ver [convenciones de base de datos](convenciones-base-de-datos.md)). Esas columnas no se repiten abajo.
+El modelo tiene **61 tablas** de negocio en 9 módulos, más dos vistas materializadas de reportes. Todas las tablas de negocio heredan de `BaseModel` y por eso incluyen además `created_at`, `updated_at` y `deleted_at` (borrado lógico; ver [convenciones de base de datos](convenciones-base-de-datos.md)). Esas columnas no se repiten abajo.
 
 ## Cómo leer este modelo
 
@@ -28,7 +28,7 @@ python manage.py generar_erd --salida docs/modelo-de-datos.md --mermaid-dir <car
 
 ## Modelo entidad-relación (notación de Chen)
 
-Es el modelo **conceptual** del sistema, dibujado con la notación de Peter Chen. Se parte de las 56 tablas reales, pero se leen como entidades y relaciones del negocio, no como tablas.
+Es el modelo **conceptual** del sistema, dibujado con la notación de Peter Chen. Se parte de las 61 tablas reales, pero se leen como entidades y relaciones del negocio, no como tablas.
 
 | Símbolo | Significado |
 |---|---|
@@ -156,21 +156,21 @@ Un nodo por módulo y una flecha por cada par de módulos con dependencia por cl
         m_referencias["Referencias<br/>(5 tablas)"]
         m_produccion["Producción y lavandería<br/>(14 tablas)"]
         m_calidad["Calidad<br/>(3 tablas)"]
-        m_terminado["Producto terminado<br/>(6 tablas)"]
+        m_terminado["Producto terminado<br/>(11 tablas)"]
         m_ventas["Ventas y cartera<br/>(7 tablas)"]
         m_envios["Envíos<br/>(3 tablas)"]
-        m_calidad -->|"1 relación"| m_terminado
+        m_calidad -->|"3 relaciones"| m_terminado
         m_inventario -->|"5 relaciones"| m_compras
         m_inventario -->|"2 relaciones"| m_produccion
         m_inventario -->|"1 relación"| m_referencias
         m_produccion -->|"2 relaciones"| m_calidad
-        m_produccion -->|"2 relaciones"| m_terminado
+        m_produccion -->|"4 relaciones"| m_terminado
         m_referencias -->|"2 relaciones"| m_inventario
         m_referencias -->|"2 relaciones"| m_produccion
-        m_referencias -->|"4 relaciones"| m_terminado
+        m_referencias -->|"7 relaciones"| m_terminado
         m_referencias -->|"2 relaciones"| m_ventas
         m_ventas -->|"1 relación"| m_envios
-        m_ventas -->|"1 relación"| m_terminado
+        m_ventas -->|"2 relaciones"| m_terminado
     ```
 
 ## Mapa general de tablas
@@ -244,6 +244,11 @@ Cada flecha va de la tabla referenciada a la tabla que guarda la clave foránea.
             AjusteTerminado
             AjusteLinea
             MovimientoTerminado
+            StockMarra
+            IngresoMarra
+            OrdenReproceso
+            ReprocesoLinea
+            MovimientoMarra
         end
         subgraph sg_ventas["Ventas y cartera"]
             Cliente
@@ -271,19 +276,25 @@ Cada flecha va de la tabla referenciada a la tabla que guarda la clave foránea.
         FacturaVenta --> DetalleVenta
         FacturaVenta --> Guia
         FacturaVenta --> MovimientoCartera
+        FacturaVenta --> MovimientoMarra
         FacturaVenta --> MovimientoTerminado
         FichaTecnica --> FichaLinea
         Guia --> EventoGuia
+        IngresoMarra --> MovimientoMarra
         IngresoTerminado --> IngresoLinea
         IngresoTerminado --> MovimientoTerminado
+        Inspeccion --> IngresoMarra
         Inspeccion --> IngresoTerminado
         Inspeccion --> MarraDetalle
+        Inspeccion --> OrdenReproceso
         LineaCompra --> RecepcionLinea
         Lote --> EtapaLote
+        Lote --> IngresoMarra
         Lote --> IngresoTerminado
         Lote --> Inspeccion
         Lote --> LoteTalla
         Lote --> MovimientoTerminado
+        Lote --> OrdenReproceso
         Lote --> RecepcionLote
         Lote --> RemisionLote
         Maquina --> AsignacionEtapa
@@ -294,6 +305,9 @@ Cada flecha va de la tabla referenciada a la tabla que guarda la clave foránea.
         OrdenCompra --> LineaCompra
         OrdenCompra --> Recepcion
         OrdenProduccion --> Lote
+        OrdenReproceso --> MovimientoMarra
+        OrdenReproceso --> MovimientoTerminado
+        OrdenReproceso --> ReprocesoLinea
         OrdenSalida --> Evidencia
         OrdenSalida --> Movimiento
         OrdenSalida --> OrdenLinea
@@ -331,7 +345,10 @@ Cada flecha va de la tabla referenciada a la tabla que guarda la clave foránea.
         Variante --> DetalleVenta
         Variante --> IngresoLinea
         Variante --> LoteTalla
+        Variante --> MovimientoMarra
         Variante --> MovimientoTerminado
+        Variante --> ReprocesoLinea
+        Variante --> StockMarra
         Variante --> StockTerminado
     ```
 
@@ -658,7 +675,7 @@ Relaciones con otros módulos (solo clave): `Proveedor` (Inventario), `Producto`
 
 Tablas: `Referencia`, `Variante`, `ImagenReferencia`, `FichaTecnica`, `FichaLinea`.
 
-Relaciones con otros módulos (solo clave): `Producto` (Inventario), `OrdenSalida` (Inventario), `OrdenProduccion` (Producción y lavandería), `LoteTalla` (Producción y lavandería), `StockTerminado` (Producto terminado), `IngresoLinea` (Producto terminado), `AjusteLinea` (Producto terminado), `MovimientoTerminado` (Producto terminado), `PrecioReferencia` (Ventas y cartera), `DetalleVenta` (Ventas y cartera).
+Relaciones con otros módulos (solo clave): `Producto` (Inventario), `OrdenSalida` (Inventario), `OrdenProduccion` (Producción y lavandería), `LoteTalla` (Producción y lavandería), `StockTerminado` (Producto terminado), `IngresoLinea` (Producto terminado), `AjusteLinea` (Producto terminado), `MovimientoTerminado` (Producto terminado), `StockMarra` (Producto terminado), `ReprocesoLinea` (Producto terminado), `MovimientoMarra` (Producto terminado), `PrecioReferencia` (Ventas y cartera), `DetalleVenta` (Ventas y cartera).
 
 [![Esquema físico del módulo Referencias (pata de gallo)](img/modulo-referencias.svg)](img/modulo-referencias.svg){ target=_blank }
 
@@ -734,6 +751,15 @@ Relaciones con otros módulos (solo clave): `Producto` (Inventario), `OrdenSalid
         MovimientoTerminado {
             bigint id PK
         }
+        StockMarra {
+            bigint id PK
+        }
+        ReprocesoLinea {
+            bigint id PK
+        }
+        MovimientoMarra {
+            bigint id PK
+        }
         PrecioReferencia {
             bigint id PK
         }
@@ -753,7 +779,10 @@ Relaciones con otros módulos (solo clave): `Producto` (Inventario), `OrdenSalid
         Variante ||--o{ DetalleVenta : "variante"
         Variante ||--o{ IngresoLinea : "variante"
         Variante ||--o{ LoteTalla : "variante"
+        Variante ||--o{ MovimientoMarra : "variante"
         Variante ||--o{ MovimientoTerminado : "variante"
+        Variante ||--o{ ReprocesoLinea : "variante"
+        Variante ||--o{ StockMarra : "variante"
         Variante ||--o{ StockTerminado : "variante"
     ```
 
@@ -761,7 +790,7 @@ Relaciones con otros módulos (solo clave): `Producto` (Inventario), `OrdenSalid
 
 Tablas: `OrdenProduccion`, `Lote`, `LoteTalla`, `EtapaLote`, `EventoEtapa`, `TarifaManoObra`, `Operario`, `Maquina`, `AsignacionEtapa`, `RecetaLavado`, `RemisionLavanderia`, `RemisionLote`, `RecepcionLavanderia`, `RecepcionLote`.
 
-Relaciones con otros módulos (solo clave): `OrdenSalida` (Inventario), `Referencia` (Referencias), `Variante` (Referencias), `Proveedor` (Inventario), `Inspeccion` (Calidad), `IngresoTerminado` (Producto terminado), `MovimientoTerminado` (Producto terminado).
+Relaciones con otros módulos (solo clave): `OrdenSalida` (Inventario), `Referencia` (Referencias), `Variante` (Referencias), `Proveedor` (Inventario), `Inspeccion` (Calidad), `IngresoTerminado` (Producto terminado), `MovimientoTerminado` (Producto terminado), `IngresoMarra` (Producto terminado), `OrdenReproceso` (Producto terminado).
 
 [![Esquema físico del módulo Producción y lavandería (pata de gallo)](img/modulo-produccion.svg)](img/modulo-produccion.svg){ target=_blank }
 
@@ -943,13 +972,21 @@ Relaciones con otros módulos (solo clave): `OrdenSalida` (Inventario), `Referen
         MovimientoTerminado {
             bigint id PK
         }
+        IngresoMarra {
+            bigint id PK
+        }
+        OrdenReproceso {
+            bigint id PK
+        }
         EtapaLote ||--o{ AsignacionEtapa : "etapa_lote"
         EtapaLote ||--o{ EventoEtapa : "etapa_lote"
         Lote |o--o{ MovimientoTerminado : "lote"
         Lote ||--o{ EtapaLote : "lote"
+        Lote ||--o{ IngresoMarra : "lote"
         Lote ||--o{ IngresoTerminado : "lote"
         Lote ||--o{ Inspeccion : "lote"
         Lote ||--o{ LoteTalla : "lote"
+        Lote ||--o{ OrdenReproceso : "lote"
         Lote ||--o{ RecepcionLote : "lote"
         Lote ||--o{ RemisionLote : "lote"
         Maquina |o--o{ AsignacionEtapa : "maquina"
@@ -971,7 +1008,7 @@ Relaciones con otros módulos (solo clave): `OrdenSalida` (Inventario), `Referen
 
 Tablas: `TipoDefecto`, `Inspeccion`, `MarraDetalle`.
 
-Relaciones con otros módulos (solo clave): `Lote` (Producción y lavandería), `RecepcionLote` (Producción y lavandería), `IngresoTerminado` (Producto terminado).
+Relaciones con otros módulos (solo clave): `Lote` (Producción y lavandería), `RecepcionLote` (Producción y lavandería), `IngresoTerminado` (Producto terminado), `IngresoMarra` (Producto terminado), `OrdenReproceso` (Producto terminado).
 
 [![Esquema físico del módulo Calidad (pata de gallo)](img/modulo-calidad.svg)](img/modulo-calidad.svg){ target=_blank }
 
@@ -1000,6 +1037,14 @@ Relaciones con otros módulos (solo clave): `Lote` (Producción y lavandería), 
             varchar_500 observaciones
             bigint inspector FK
             date fecha
+            positivebiginteger costo_fabrica_unitario
+            positivebiginteger costo_apta
+            positivebiginteger valor_remate_total
+            boolean costo_completo
+            varchar_500 advertencias
+            timestamp anulada_en
+            bigint anulada_por FK
+            varchar_255 motivo_anulacion
         }
         MarraDetalle {
             bigint id PK
@@ -1009,6 +1054,7 @@ Relaciones con otros módulos (solo clave): `Lote` (Producción y lavandería), 
             boolean corregible
             int cantidad
             varchar_255 nota
+            positivebiginteger precio_remate_unitario
         }
         Lote {
             bigint id PK
@@ -1019,8 +1065,16 @@ Relaciones con otros módulos (solo clave): `Lote` (Producción y lavandería), 
         IngresoTerminado {
             bigint id PK
         }
+        IngresoMarra {
+            bigint id PK
+        }
+        OrdenReproceso {
+            bigint id PK
+        }
+        Inspeccion ||--o{ IngresoMarra : "inspeccion"
         Inspeccion ||--o{ IngresoTerminado : "inspeccion"
         Inspeccion ||--o{ MarraDetalle : "inspeccion"
+        Inspeccion ||--o{ OrdenReproceso : "inspeccion"
         Lote ||--o{ Inspeccion : "lote"
         RecepcionLote ||--o{ Inspeccion : "recepcion_lote"
         TipoDefecto ||--o{ MarraDetalle : "tipo_defecto"
@@ -1028,7 +1082,7 @@ Relaciones con otros módulos (solo clave): `Lote` (Producción y lavandería), 
 
 ### Producto terminado
 
-Tablas: `StockTerminado`, `IngresoTerminado`, `IngresoLinea`, `AjusteTerminado`, `AjusteLinea`, `MovimientoTerminado`.
+Tablas: `StockTerminado`, `IngresoTerminado`, `IngresoLinea`, `AjusteTerminado`, `AjusteLinea`, `MovimientoTerminado`, `StockMarra`, `IngresoMarra`, `OrdenReproceso`, `ReprocesoLinea`, `MovimientoMarra`.
 
 Relaciones con otros módulos (solo clave): `Variante` (Referencias), `Inspeccion` (Calidad), `Lote` (Producción y lavandería), `FacturaVenta` (Ventas y cartera).
 
@@ -1097,6 +1151,62 @@ Relaciones con otros módulos (solo clave): `Variante` (Referencias), `Inspeccio
             bigint ajuste FK
             bigint factura FK
             bigint lote FK
+            bigint reproceso FK
+            bigint usuario FK
+            varchar_255 motivo
+        }
+        StockMarra {
+            bigint id PK
+            bigint variante FK
+            int cantidad
+        }
+        IngresoMarra {
+            bigint id PK
+            varchar_20 codigo
+            bigint inspeccion FK
+            bigint lote FK
+            int marras
+            positivebiginteger precio_remate_unitario
+            bigint recibido_por FK
+            date fecha
+            varchar_500 observaciones
+        }
+        OrdenReproceso {
+            bigint id PK
+            varchar_20 codigo
+            bigint inspeccion FK
+            bigint lote FK
+            varchar_10 estado
+            varchar_120 responsable
+            int enviadas
+            int reparadas
+            int no_reparadas
+            positivebiginteger costo_reproceso
+            varchar_500 observaciones
+            bigint creada_por FK
+            date fecha
+            bigint cerrada_por FK
+            timestamp cerrada_en
+        }
+        ReprocesoLinea {
+            bigint id PK
+            bigint reproceso FK
+            bigint variante FK
+            varchar_10 talla
+            varchar_60 color
+            int cantidad
+            int reparadas
+        }
+        MovimientoMarra {
+            bigint id PK
+            bigint variante FK
+            varchar_20 tipo
+            int cantidad
+            int saldo_antes
+            int saldo_despues
+            bigint ingreso FK
+            bigint reproceso FK
+            bigint factura FK
             bigint usuario FK
             varchar_255 motivo
         }
@@ -1114,15 +1224,27 @@ Relaciones con otros módulos (solo clave): `Variante` (Referencias), `Inspeccio
         }
         AjusteTerminado |o--o{ MovimientoTerminado : "ajuste"
         AjusteTerminado ||--o{ AjusteLinea : "ajuste"
+        FacturaVenta |o--o{ MovimientoMarra : "factura"
         FacturaVenta |o--o{ MovimientoTerminado : "factura"
+        IngresoMarra |o--o{ MovimientoMarra : "ingreso"
         IngresoTerminado |o--o{ MovimientoTerminado : "ingreso"
         IngresoTerminado ||--o{ IngresoLinea : "ingreso"
+        Inspeccion ||--o{ IngresoMarra : "inspeccion"
         Inspeccion ||--o{ IngresoTerminado : "inspeccion"
+        Inspeccion ||--o{ OrdenReproceso : "inspeccion"
         Lote |o--o{ MovimientoTerminado : "lote"
+        Lote ||--o{ IngresoMarra : "lote"
         Lote ||--o{ IngresoTerminado : "lote"
+        Lote ||--o{ OrdenReproceso : "lote"
+        OrdenReproceso |o--o{ MovimientoMarra : "reproceso"
+        OrdenReproceso |o--o{ MovimientoTerminado : "reproceso"
+        OrdenReproceso ||--o{ ReprocesoLinea : "reproceso"
         Variante ||--o{ AjusteLinea : "variante"
         Variante ||--o{ IngresoLinea : "variante"
+        Variante ||--o{ MovimientoMarra : "variante"
         Variante ||--o{ MovimientoTerminado : "variante"
+        Variante ||--o{ ReprocesoLinea : "variante"
+        Variante ||--o{ StockMarra : "variante"
         Variante ||--o{ StockTerminado : "variante"
     ```
 
@@ -1130,7 +1252,7 @@ Relaciones con otros módulos (solo clave): `Variante` (Referencias), `Inspeccio
 
 Tablas: `Cliente`, `PrecioReferencia`, `HistorialPrecioReferencia`, `FacturaVenta`, `DetalleVenta`, `SaldoFinanciero`, `MovimientoCartera`.
 
-Relaciones con otros módulos (solo clave): `MovimientoTerminado` (Producto terminado), `Referencia` (Referencias), `Variante` (Referencias), `Guia` (Envíos).
+Relaciones con otros módulos (solo clave): `MovimientoTerminado` (Producto terminado), `MovimientoMarra` (Producto terminado), `Referencia` (Referencias), `Variante` (Referencias), `Guia` (Envíos).
 
 [![Esquema físico del módulo Ventas y cartera (pata de gallo)](img/modulo-ventas.svg)](img/modulo-ventas.svg){ target=_blank }
 
@@ -1221,6 +1343,7 @@ Relaciones con otros módulos (solo clave): `MovimientoTerminado` (Producto term
             positivebiginteger precio_unitario
             positivesmallinteger descuento_pct
             positivebiginteger costo_fabrica
+            boolean es_marra
             positivebiginteger subtotal
             positivebiginteger descuento
             positivebiginteger base
@@ -1245,6 +1368,9 @@ Relaciones con otros módulos (solo clave): `MovimientoTerminado` (Producto term
         MovimientoTerminado {
             bigint id PK
         }
+        MovimientoMarra {
+            bigint id PK
+        }
         Referencia {
             bigint id PK
         }
@@ -1255,6 +1381,7 @@ Relaciones con otros módulos (solo clave): `MovimientoTerminado` (Producto term
             bigint id PK
         }
         Cliente ||--o{ FacturaVenta : "cliente"
+        FacturaVenta |o--o{ MovimientoMarra : "factura"
         FacturaVenta |o--o{ MovimientoTerminado : "factura"
         FacturaVenta ||--o{ DetalleVenta : "factura"
         FacturaVenta ||--o{ Guia : "factura"
@@ -1746,6 +1873,14 @@ erDiagram
         varchar_500 observaciones
         bigint inspector FK
         date fecha
+        positivebiginteger costo_fabrica_unitario
+        positivebiginteger costo_apta
+        positivebiginteger valor_remate_total
+        boolean costo_completo
+        varchar_500 advertencias
+        timestamp anulada_en
+        bigint anulada_por FK
+        varchar_255 motivo_anulacion
     }
     MarraDetalle {
         bigint id PK
@@ -1755,6 +1890,7 @@ erDiagram
         boolean corregible
         int cantidad
         varchar_255 nota
+        positivebiginteger precio_remate_unitario
     }
     StockTerminado {
         bigint id PK
@@ -1813,6 +1949,62 @@ erDiagram
         bigint ajuste FK
         bigint factura FK
         bigint lote FK
+        bigint reproceso FK
+        bigint usuario FK
+        varchar_255 motivo
+    }
+    StockMarra {
+        bigint id PK
+        bigint variante FK
+        int cantidad
+    }
+    IngresoMarra {
+        bigint id PK
+        varchar_20 codigo
+        bigint inspeccion FK
+        bigint lote FK
+        int marras
+        positivebiginteger precio_remate_unitario
+        bigint recibido_por FK
+        date fecha
+        varchar_500 observaciones
+    }
+    OrdenReproceso {
+        bigint id PK
+        varchar_20 codigo
+        bigint inspeccion FK
+        bigint lote FK
+        varchar_10 estado
+        varchar_120 responsable
+        int enviadas
+        int reparadas
+        int no_reparadas
+        positivebiginteger costo_reproceso
+        varchar_500 observaciones
+        bigint creada_por FK
+        date fecha
+        bigint cerrada_por FK
+        timestamp cerrada_en
+    }
+    ReprocesoLinea {
+        bigint id PK
+        bigint reproceso FK
+        bigint variante FK
+        varchar_10 talla
+        varchar_60 color
+        int cantidad
+        int reparadas
+    }
+    MovimientoMarra {
+        bigint id PK
+        bigint variante FK
+        varchar_20 tipo
+        int cantidad
+        int saldo_antes
+        int saldo_despues
+        bigint ingreso FK
+        bigint reproceso FK
+        bigint factura FK
         bigint usuario FK
         varchar_255 motivo
     }
@@ -1897,6 +2089,7 @@ erDiagram
         positivebiginteger precio_unitario
         positivesmallinteger descuento_pct
         positivebiginteger costo_fabrica
+        boolean es_marra
         positivebiginteger subtotal
         positivebiginteger descuento
         positivebiginteger base
@@ -1975,15 +2168,20 @@ erDiagram
     CustomUser |o--o{ FacturaVenta : "vendedor"
     CustomUser |o--o{ FichaTecnica : "actualizado_por"
     CustomUser |o--o{ HistorialPrecioReferencia : "usuario"
+    CustomUser |o--o{ IngresoMarra : "recibido_por"
     CustomUser |o--o{ IngresoTerminado : "recibido_por"
+    CustomUser |o--o{ Inspeccion : "anulada_por"
     CustomUser |o--o{ Inspeccion : "inspector"
     CustomUser |o--o{ Movimiento : "registrado_por"
+    CustomUser |o--o{ MovimientoMarra : "usuario"
     CustomUser |o--o{ MovimientoTerminado : "usuario"
     CustomUser |o--o{ Operario : "usuario"
     CustomUser |o--o{ OrdenCompra : "aprobado_por"
     CustomUser |o--o{ OrdenCompra : "cerrado_por"
     CustomUser |o--o{ OrdenCompra : "creado_por"
     CustomUser |o--o{ OrdenProduccion : "creado_por"
+    CustomUser |o--o{ OrdenReproceso : "cerrada_por"
+    CustomUser |o--o{ OrdenReproceso : "creada_por"
     CustomUser |o--o{ OrdenSalida : "registrado_por"
     CustomUser |o--o{ PrecioReferencia : "actualizado_por"
     CustomUser |o--o{ Recepcion : "recibido_por"
@@ -1999,22 +2197,28 @@ erDiagram
     CustomUser ||--o{ RelacionDespacho : "creada_por"
     EtapaLote ||--o{ AsignacionEtapa : "etapa_lote"
     EtapaLote ||--o{ EventoEtapa : "etapa_lote"
+    FacturaVenta |o--o{ MovimientoMarra : "factura"
     FacturaVenta |o--o{ MovimientoTerminado : "factura"
     FacturaVenta ||--o{ DetalleVenta : "factura"
     FacturaVenta ||--o{ Guia : "factura"
     FacturaVenta ||--o{ MovimientoCartera : "factura"
     FichaTecnica ||--o{ FichaLinea : "ficha"
     Guia ||--o{ EventoGuia : "guia"
+    IngresoMarra |o--o{ MovimientoMarra : "ingreso"
     IngresoTerminado |o--o{ MovimientoTerminado : "ingreso"
     IngresoTerminado ||--o{ IngresoLinea : "ingreso"
+    Inspeccion ||--o{ IngresoMarra : "inspeccion"
     Inspeccion ||--o{ IngresoTerminado : "inspeccion"
     Inspeccion ||--o{ MarraDetalle : "inspeccion"
+    Inspeccion ||--o{ OrdenReproceso : "inspeccion"
     LineaCompra |o--o{ RecepcionLinea : "linea_compra"
     Lote |o--o{ MovimientoTerminado : "lote"
     Lote ||--o{ EtapaLote : "lote"
+    Lote ||--o{ IngresoMarra : "lote"
     Lote ||--o{ IngresoTerminado : "lote"
     Lote ||--o{ Inspeccion : "lote"
     Lote ||--o{ LoteTalla : "lote"
+    Lote ||--o{ OrdenReproceso : "lote"
     Lote ||--o{ RecepcionLote : "lote"
     Lote ||--o{ RemisionLote : "lote"
     Maquina |o--o{ AsignacionEtapa : "maquina"
@@ -2025,6 +2229,9 @@ erDiagram
     OrdenCompra |o--o{ Recepcion : "orden"
     OrdenCompra ||--o{ LineaCompra : "orden"
     OrdenProduccion ||--o{ Lote : "orden"
+    OrdenReproceso |o--o{ MovimientoMarra : "reproceso"
+    OrdenReproceso |o--o{ MovimientoTerminado : "reproceso"
+    OrdenReproceso ||--o{ ReprocesoLinea : "reproceso"
     OrdenSalida |o--o{ Evidencia : "orden"
     OrdenSalida |o--o{ Movimiento : "orden"
     OrdenSalida ||--o{ OrdenLinea : "orden"
@@ -2063,7 +2270,10 @@ erDiagram
     Variante ||--o{ DetalleVenta : "variante"
     Variante ||--o{ IngresoLinea : "variante"
     Variante ||--o{ LoteTalla : "variante"
+    Variante ||--o{ MovimientoMarra : "variante"
     Variante ||--o{ MovimientoTerminado : "variante"
+    Variante ||--o{ ReprocesoLinea : "variante"
+    Variante ||--o{ StockMarra : "variante"
     Variante ||--o{ StockTerminado : "variante"
 ```
 
@@ -2753,6 +2963,14 @@ Revisión final de un lote que volvió de lavandería: cuántas prendas son apta
 | `observaciones` | varchar(500) |  |  |
 | `inspector` | bigint | FK, nulo | → `CustomUser` |
 | `fecha` | date |  |  |
+| `costo_fabrica_unitario` | positivebiginteger | nulo |  |
+| `costo_apta` | positivebiginteger | nulo |  |
+| `valor_remate_total` | positivebiginteger | nulo |  |
+| `costo_completo` | boolean |  |  |
+| `advertencias` | varchar(500) |  |  |
+| `anulada_en` | timestamp | nulo |  |
+| `anulada_por` | bigint | FK, nulo | → `CustomUser` |
+| `motivo_anulacion` | varchar(255) |  |  |
 
 ### MarraDetalle (`calidad_marra_detalle`)
 
@@ -2767,6 +2985,7 @@ Cuántas marras de un defecto hubo en una inspección. Guarda el nombre y el tip
 | `corregible` | boolean |  |  |
 | `cantidad` | int |  |  |
 | `nota` | varchar(255) |  |  |
+| `precio_remate_unitario` | positivebiginteger | nulo |  |
 
 ### StockTerminado (`terminado_stock`)
 
@@ -2855,6 +3074,87 @@ Una fila del libro del stock: de cuánto a cuánto pasó el saldo de una variant
 | `ajuste` | bigint | FK, nulo | → `AjusteTerminado` |
 | `factura` | bigint | FK, nulo | → `FacturaVenta` |
 | `lote` | bigint | FK, nulo | → `Lote` |
+| `reproceso` | bigint | FK, nulo | → `OrdenReproceso` |
+| `usuario` | bigint | FK, nulo | → `CustomUser` |
+| `motivo` | varchar(255) |  |  |
+
+### StockMarra (`terminado_stock_marra`)
+
+Marras disponibles para remate de una variante (stock de liquidación, separado del vendible). Nunca es negativo.
+
+| Campo | Tipo | Restricciones | Relación |
+|---|---|---|---|
+| `id` | bigint | PK |  |
+| `variante` | bigint | FK | → `Variante` |
+| `cantidad` | int |  |  |
+
+### IngresoMarra (`terminado_ingreso_marra`)
+
+Ingreso de las marras de una inspección a liquidación, repartidas por talla (una sola vez por inspección).
+
+| Campo | Tipo | Restricciones | Relación |
+|---|---|---|---|
+| `id` | bigint | PK |  |
+| `codigo` | varchar(20) |  |  |
+| `inspeccion` | bigint | FK | → `Inspeccion` |
+| `lote` | bigint | FK | → `Lote` |
+| `marras` | int |  |  |
+| `precio_remate_unitario` | positivebiginteger | nulo |  |
+| `recibido_por` | bigint | FK, nulo | → `CustomUser` |
+| `fecha` | date |  |  |
+| `observaciones` | varchar(500) |  |  |
+
+### OrdenReproceso (`terminado_reproceso`)
+
+Envío de marras corregibles de una inspección a reparar (un solo intento) y su resultado.
+
+| Campo | Tipo | Restricciones | Relación |
+|---|---|---|---|
+| `id` | bigint | PK |  |
+| `codigo` | varchar(20) |  |  |
+| `inspeccion` | bigint | FK | → `Inspeccion` |
+| `lote` | bigint | FK | → `Lote` |
+| `estado` | varchar(10) |  |  |
+| `responsable` | varchar(120) |  |  |
+| `enviadas` | int |  |  |
+| `reparadas` | int | nulo |  |
+| `no_reparadas` | int | nulo |  |
+| `costo_reproceso` | positivebiginteger | nulo |  |
+| `observaciones` | varchar(500) |  |  |
+| `creada_por` | bigint | FK, nulo | → `CustomUser` |
+| `fecha` | date |  |  |
+| `cerrada_por` | bigint | FK, nulo | → `CustomUser` |
+| `cerrada_en` | timestamp | nulo |  |
+
+### ReprocesoLinea (`terminado_reproceso_linea`)
+
+Prendas de una talla y color enviadas a reproceso y cuántas se repararon.
+
+| Campo | Tipo | Restricciones | Relación |
+|---|---|---|---|
+| `id` | bigint | PK |  |
+| `reproceso` | bigint | FK | → `OrdenReproceso` |
+| `variante` | bigint | FK | → `Variante` |
+| `talla` | varchar(10) |  |  |
+| `color` | varchar(60) |  |  |
+| `cantidad` | int |  |  |
+| `reparadas` | int | nulo |  |
+
+### MovimientoMarra (`terminado_movimiento_marra`)
+
+Libro del stock de liquidación. Solo se agregan filas; cada una guarda el saldo antes y después (TE-188).
+
+| Campo | Tipo | Restricciones | Relación |
+|---|---|---|---|
+| `id` | bigint | PK |  |
+| `variante` | bigint | FK | → `Variante` |
+| `tipo` | varchar(20) |  |  |
+| `cantidad` | int |  |  |
+| `saldo_antes` | int |  |  |
+| `saldo_despues` | int |  |  |
+| `ingreso` | bigint | FK, nulo | → `IngresoMarra` |
+| `reproceso` | bigint | FK, nulo | → `OrdenReproceso` |
+| `factura` | bigint | FK, nulo | → `FacturaVenta` |
 | `usuario` | bigint | FK, nulo | → `CustomUser` |
 | `motivo` | varchar(255) |  |  |
 
@@ -2964,6 +3264,7 @@ Una variante vendida: cantidad, precio, descuento e IVA del momento. Guarda refe
 | `precio_unitario` | positivebiginteger |  |  |
 | `descuento_pct` | positivesmallinteger |  |  |
 | `costo_fabrica` | positivebiginteger |  |  |
+| `es_marra` | boolean |  |  |
 | `subtotal` | positivebiginteger |  |  |
 | `descuento` | positivebiginteger |  |  |
 | `base` | positivebiginteger |  |  |

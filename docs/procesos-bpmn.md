@@ -73,7 +73,7 @@ Las historias (HU) y sus claves de Jira (TE) están en [módulos y reglas de neg
 | Falta material para la orden | Compuerta «¿Alcanza el material?» | Se ajusta la cantidad al máximo producible o, por defecto, se solicita una orden de compra. |
 | El cotejo de la lavandería no cuadra | Evento de error «Cotejo no cuadra» sobre *Validar cotejo* | No se guarda nada y se vuelve a registrar la recepción con el conteo corregido. |
 | Faltantes de la lavandería (merma o dañadas) | Compuerta «¿Hay merma o dañadas?» | Se liquidan las pérdidas al tercero y el lote vuelve a planta con las conformes. |
-| Defectos en calidad | Tarea *Inspeccionar lote* (nota) | Las marras se registran con su defecto, restan de las aptas y no entran al inventario. |
+| Defectos en calidad | Tarea *Inspeccionar lote* (nota) | Las marras se registran con su defecto y van a liquidación a precio de remate; las corregibles se reparan una vez (HU 6.4) y, si quedan bien, vuelven a primera. |
 | Descuadre del inventario final | Compuerta «¿Hay descuadre?» | Ajuste manual con motivo. |
 | Venta sin stock | Compuerta «¿Hay stock?» | Fin «Venta rechazada»: el sistema lista las faltantes. |
 | Entrega fallida o con novedad | Compuerta «¿Cómo quedó la entrega?», salida por defecto | Se vuelve a consultar el estado de la guía hasta que quede entregada o devuelta. |

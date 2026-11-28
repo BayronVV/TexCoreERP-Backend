@@ -359,7 +359,7 @@ generan el ticket de remisión y el comprobante de recepción para imprimir. Si 
     La mayoría de la deuda de lavandería quedó cerrada con **HU 5.4 (TE-172)**; permanece pendiente:
 
     - **Estados sin flujo:** no se puede anular una remisión; `EN_LAVANDERIA`, `ANULADA`, `PARCIAL` y `RETORNADO` existen en el catálogo pero ningún servicio los asigna.
-    - **Pérdidas solo en el acta:** la liquidación de las pérdidas se guarda en la recepción, pero aún no se carga al costo de la orden ni a Control de calidad; la valoración de marras es la HU 6.4 (TE-169).
+    - **Pérdidas solo en el acta:** la liquidación de las pérdidas se guarda en la recepción, pero aún no se carga al costo de la orden ni a Control de calidad; las marras de calidad se valoran en la HU 6.4 (TE-169), ver [Marras](#marras-valoracion-liquidacion-reproceso-y-remate-hu-64-te-169).
     - **Botones y remaches, y reglas de la lavandería:** si los insumos van antes o después del lavado y si la lavandería responde por las marras son decisiones pendientes del PM; el backend no las endurece.
 
 ## Control de calidad: marras y defectos (HU 6.1, TE-59)
@@ -402,13 +402,11 @@ Quién puede qué: el Personal de Terminación y el Jefe de Producción **gestio
 por la migración `users/0010_permisos_calidad_produccion`), el Gerente solo **consulta** y el Administrador tiene todo. Ver
 [roles y permisos](roles-y-permisos.md).
 
-!!! warning "Limitaciones conocidas de la HU 6.1"
-    - **Sin reproceso:** el tipo corregible/incorregible solo se registra; no hay flujo para reparar y volver a inspeccionar.
-    - **Sin valoración de las marras:** no se calcula su costo ni su pérdida, y las aptas pasan al inventario de producto terminado
-      (HU 6.2), pero las marras no tienen inventario.
-    - **Sin muestreo AQL:** se clasifica el lote completo, no una muestra.
-    - **Una inspección por lote y sin corrección:** si se digita mal una inspección no hay forma de corregirla desde el sistema
-      (queda como pregunta pendiente para el responsable del producto).
+!!! info "Lo que agregó la HU 6.4 (TE-169)"
+    - **Valoración, liquidación, reproceso y remate** de las marras: ver
+      [Marras](#marras-valoracion-liquidacion-reproceso-y-remate-hu-64-te-169).
+    - **Corrección:** una inspección mal digitada se anula con motivo (sin consumo posterior) y se vuelve a registrar.
+    - Sigue sin muestreo AQL: se clasifica el lote completo, no una muestra.
 
 ## Producto terminado: ingreso al inventario final (HU 6.2, TE-60)
 
@@ -429,7 +427,7 @@ flowchart LR
 
 | Regla | Detalle |
 |---|---|
-| Qué se ingresa | Solo las **aptas** de una inspección de calidad (HU 6.1). Las **marras no entran** a este saldo: siguen sin inventario hasta la HU 6.4 (TE-169). |
+| Qué se ingresa | Solo las **aptas** de una inspección de calidad (HU 6.1). Las **marras no entran** a este saldo: van a su inventario de liquidación (HU 6.4, TE-169). |
 | Inspección «por ingresar» | Tiene al menos una prenda apta, su orden **no está anulada** y todavía **no tiene ingreso**. La lista `GET /api/terminado/pendientes/` trae además las variantes (talla y color) de la referencia del lote y lo planificado por talla. |
 | La suma debe cuadrar | Las líneas por talla y color deben sumar **exactamente** las aptas de la inspección. Si no cuadra responde `400` indicando cuántas prendas faltan o sobran. Hasta 100 variantes por ingreso, sin repetir, con cantidades enteras mayores que cero. |
 | Variantes de la referencia | Cada talla y color debe ser una variante de la **referencia del lote**; una ajena se rechaza con `400`. |
@@ -461,7 +459,44 @@ nueva**. Ver [roles y permisos](roles-y-permisos.md).
     - **Sin reservas ni valorización de costos:** el saldo es de cantidades; no se reserva para pedidos ni se calcula su valor.
     - **Sin recepción parcial:** se ingresan todas las aptas de la inspección de una vez.
     - **Sin notificación por correo** del nuevo stock (el aviso es una tarjeta en el inicio).
-    - **Las marras siguen sin inventario** (HU 6.4, TE-169).
+    - Las marras se llevan aparte, en liquidación (HU 6.4, TE-169); las reparadas en reproceso sí entran a este saldo.
+
+## Marras: valoración, liquidación, reproceso y remate (HU 6.4, TE-169)
+
+Política acordada con el PO (03/11/2026) y decisiones del 28/11/2026:
+
+- **Valoración al inspeccionar** (`apps/quality/valuation.py`): costo de fábrica por prenda = materiales y mano de obra del lote ÷ prendas
+  **enviadas** a lavandería + servicio de lavandería ÷ prendas recibidas. El costo de lo inspeccionado se **absorbe en las aptas**
+  (costo por apta = fábrica por prenda × recibidas ÷ aptas). Cada marra, corregible o incorregible, vale **$0 en libros** y tiene un
+  **precio de remate** igual al costo de fábrica por prenda; lo cobrado es **recuperación** y no baja el costo de las aptas. Ejemplo:
+  55 prendas a $30.000 con 50 aptas y 5 marras → apta $33.000, marra $30.000 de remate. Si falta una tarifa o un costo, la inspección se
+  guarda como **costo incompleto** con el aviso y sin montos.
+- **Inspección mal digitada:** se **anula con motivo** (10 a 255 caracteres) y se vuelve a registrar; no se edita. Solo sin consumo
+  posterior (ni ingreso de aptas, ni marras en liquidación, ni reproceso). La anulada queda con fecha, usuario y motivo.
+- **Liquidación:** las marras de una inspección entran **una sola vez** a un stock separado del vendible (`terminado_stock_marra`),
+  repartidas por talla y color, con su libro de **solo inserción** (`terminado_movimiento_marra`, trigger de TE-188).
+- **Reproceso (no desaparece del todo):** el Jefe de Producción manda a reparar marras **corregibles** de una inspección, a lo sumo las
+  corregibles que tuvo, con **un solo intento** por prenda. Al cerrar la orden (`REP-0001`), las **reparadas vuelven a primera calidad a
+  precio normal** (movimiento `ENTRADA_REPROCESO`) y las no reparadas regresan a liquidación como marra definitiva. El costo del
+  reproceso es un gasto del lote: no revalúa las aptas.
+- **Venta de remate:** en Nueva venta una línea puede marcarse como marra: descuenta de liquidación, va al precio de remate, **no aplica
+  el piso de costo de fábrica** (la marra vale 0) y sí el tope de descuento del cliente. Anular la factura o registrar su devolución la
+  reingresa a liquidación.
+- **Reporte:** el tablero gerencial trae el bloque `marras`: aptas a la primera (FPY), aprovechamiento con reproceso, tasa de
+  recuperación del reproceso, costo del reproceso, unidades y valor rematado, y marras por lavandería, referencia y defecto.
+- **Fuera de alcance:** la nota débito a la lavandería por marras (ya responde por merma y dañadas en la recepción), varios intentos
+  de reproceso y una categoría de «segunda reparada».
+
+| Ruta | Método | Permiso | Qué hace |
+|---|---|---|---|
+| `/api/calidad/inspecciones/<id>/anular/` | POST | `calidad.gestionar` | Anula una inspección sin consumo posterior (`motivo`). |
+| `/api/terminado/liquidacion/pendientes/` | GET | `producto_terminado.ver` | Inspecciones con marras por ingresar a liquidación. |
+| `/api/terminado/liquidacion/ingresos/` | GET, POST | `producto_terminado.ver` / `.gestionar` | Ingresos a liquidación; el POST reparte las marras por talla (`IML-0001`). |
+| `/api/terminado/liquidacion/existencias/` | GET | `producto_terminado.ver` o `ventas.ver` | Marras por talla y color con su precio de remate. |
+| `/api/terminado/liquidacion/movimientos/` | GET | `producto_terminado.ver` | Libro de liquidación. |
+| `/api/terminado/reprocesos/reprocesables/` | GET | `produccion.ver` o `producto_terminado.ver` | Corregibles en liquidación que todavía tienen su intento. |
+| `/api/terminado/reprocesos/` | GET, POST | `produccion.ver` o `producto_terminado.ver` / `produccion.gestionar` | Órdenes de reproceso; el POST manda a reparar. |
+| `/api/terminado/reprocesos/<id>/cerrar/` | POST | `produccion.gestionar` | Cierra con las reparadas por talla y el costo opcional. |
 
 ## Producto terminado: ajuste manual (HU 6.3, TE-61)
 

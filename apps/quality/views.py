@@ -1,5 +1,5 @@
 """Vistas de calidad: catálogo de defectos, lotes por inspeccionar e inspecciones (solo se agregan, no se editan)."""
-from django.db.models import Prefetch, Q
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.http import Http404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -19,6 +19,7 @@ from apps.production.models import RecepcionLote
 from . import catalog, services
 from .models import Inspeccion, MarraDetalle, TipoDefecto
 from .serializers import (
+    AnulacionInspeccionInputSerializer,
     DefectoInputSerializer,
     DefectoPatchSerializer,
     DefectoSerializer,
@@ -35,9 +36,16 @@ READ_ONLY_PERMISSIONS = {"GET": catalog.QUALITY_VIEW}
 
 
 def inspection_queryset():
+    from apps.finished.models import IngresoMarra, IngresoTerminado, OrdenReproceso
+
+    used = (
+        Exists(IngresoTerminado.objects.filter(inspeccion=OuterRef("pk")))
+        | Exists(IngresoMarra.objects.filter(inspeccion=OuterRef("pk")))
+        | Exists(OrdenReproceso.objects.filter(inspeccion=OuterRef("pk")))
+    )
     return Inspeccion.objects.select_related(
         "lote__orden__referencia", "inspector", "recepcion_lote__recepcion__remision__lavanderia"
-    ).prefetch_related(Prefetch("detalle", queryset=MarraDetalle.objects.order_by("id")))
+    ).prefetch_related(Prefetch("detalle", queryset=MarraDetalle.objects.order_by("id"))).annotate(consumida=used)
 
 
 @extend_schema(tags=["calidad"])
@@ -229,3 +237,19 @@ class InspeccionDetailView(APIView):
         if inspection is None:
             raise Http404("La inspección no existe.")
         return Response(InspeccionSerializer(inspection).data)
+
+
+@extend_schema(tags=["calidad"])
+class InspeccionAnularView(APIView):
+    """Anula una inspección mal digitada para volver a registrarla (TE-169). Solo sin ingreso, liquidación ni reproceso."""
+    required_permissions = {"POST": catalog.QUALITY_MANAGE}
+
+    @extend_schema(summary="Anular una inspección", request=AnulacionInspeccionInputSerializer, responses={200: InspeccionSerializer})
+    def post(self, request, pk):
+        data = AnulacionInspeccionInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        inspection = services.annul_inspection(user=request.user, inspection_id=pk, motivo=data.validated_data["motivo"])
+        refreshed = Inspeccion.all_objects.select_related(
+            "lote__orden__referencia", "inspector", "recepcion_lote__recepcion__remision__lavanderia"
+        ).prefetch_related("detalle").get(pk=inspection.pk)
+        return Response(InspeccionSerializer(refreshed).data)

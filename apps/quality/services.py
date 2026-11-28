@@ -20,7 +20,7 @@ from apps.inventory.services import fail, next_code
 from apps.production import catalog as production_catalog
 from apps.production.models import Lote, RecepcionLote
 
-from . import catalog
+from . import catalog, valuation
 from .models import Inspeccion, MarraDetalle, TipoDefecto
 
 
@@ -175,16 +175,50 @@ def register_inspection(*, user, lote_id, aptas, defectos=None, observaciones=""
             recibidas=received,
         )
 
+    value = valuation.value_inspection(lot, reception, good, flawed)
     inspection = Inspeccion.objects.create(
         codigo=next_code(catalog.INSPECTION_PREFIX), lote=lot, recepcion_lote=reception, cantidad_recibida=received,
         aptas=good, marras=flawed, observaciones=str(observaciones or "").strip()[:500], inspector=user,
-        fecha=fecha or timezone.localdate(),
+        fecha=fecha or timezone.localdate(), costo_fabrica_unitario=value.costo_fabrica_unitario, costo_apta=value.costo_apta,
+        valor_remate_total=value.valor_remate_total, costo_completo=value.completo, advertencias=" ".join(value.advertencias)[:500],
     )
     MarraDetalle.objects.bulk_create([
         MarraDetalle(
             inspeccion=inspection, tipo_defecto=defect, defecto_nombre=defect.nombre, corregible=defect.corregible,
-            cantidad=amount, nota=note,
+            cantidad=amount, nota=note, precio_remate_unitario=value.costo_fabrica_unitario,
         )
         for defect, amount, note in rows
     ])
+    return inspection
+
+
+# --- Anulación (TE-169): una inspección mal digitada se anula con motivo y se vuelve a registrar -------------------------------
+
+@transaction.atomic
+def annul_inspection(*, user, inspection_id, motivo):
+    """Anula una inspección sin consumo posterior: el lote vuelve a quedar por inspeccionar.
+
+    No se edita la inspección: se marca anulada (fecha, usuario y motivo) con borrado lógico, junto con su desglose. Solo se puede
+    mientras nada haya salido de ella: ni ingreso de aptas a producto terminado, ni marras a liquidación, ni reproceso.
+    """
+    from apps.finished.models import IngresoMarra, IngresoTerminado, OrdenReproceso
+
+    reason = str(motivo or "").strip()
+    if not 10 <= len(reason) <= 255:
+        fail("Escribe el motivo de la anulación (entre 10 y 255 caracteres).", "motivo")
+    inspection = Inspeccion.objects.select_for_update().filter(pk=inspection_id).first()
+    if inspection is None:
+        fail("La inspección no existe o ya fue anulada.", "inspeccion")
+    used = [
+        label for label, model in (
+            ("ingreso a producto terminado", IngresoTerminado), ("marras en liquidación", IngresoMarra), ("reproceso", OrdenReproceso),
+        ) if model.objects.filter(inspeccion=inspection).exists()
+    ]
+    if used:
+        fail(f"La inspección {inspection.codigo} ya tiene {', '.join(used)}: no se puede anular.", "inspeccion")
+    now = timezone.now()
+    MarraDetalle.objects.filter(inspeccion=inspection).update(deleted_at=now)
+    inspection.anulada_en, inspection.anulada_por, inspection.motivo_anulacion = now, user, reason
+    inspection.deleted_at = now
+    inspection.save(update_fields=["anulada_en", "anulada_por", "motivo_anulacion", "deleted_at", "updated_at"])
     return inspection

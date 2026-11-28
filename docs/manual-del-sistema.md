@@ -100,7 +100,7 @@ La lista completa y los valores por defecto están en `.env.example` y en el [RE
 | `python manage.py purgar_registros` | Borra los accesos y la auditoría de más de 12 meses (`--meses N`, `--simular` para solo contar) y deja la purga registrada. Conviene programarlo (cron de Render). |
 | `python manage.py generar_erd --salida docs/modelo-de-datos.md` | Regenera el [modelo de datos](modelo-de-datos.md), con la última migración de cada módulo, la fecha y el commit con que se generó. |
 | `python manage.py verificar_mer` | Solo lee: compara el modelo de datos (claves primarias y foráneas, restricciones únicas y de chequeo, nulos y cardinalidades del MER) con la base conectada y falla si no coinciden (TE-188). |
-| `python manage.py test` | Ejecuta la suite de pruebas (1133 en backend). |
+| `python manage.py test` | Ejecuta la suite de pruebas (1145 en backend). |
 | `python manage.py makemigrations --check --dry-run` | Verifica que no existan migraciones pendientes. |
 | `ruff check apps config` | Ejecuta el linter estático del backend. |
 | `coverage run manage.py test && coverage report` | Mide la cobertura real sobre `apps/`. |

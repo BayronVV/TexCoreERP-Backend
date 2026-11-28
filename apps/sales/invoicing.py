@@ -69,7 +69,8 @@ def clean_token(value):
 
 
 def clean_sale_lines(lines):
-    """Líneas `[(variante, cantidad, descuento_pct)]`: variantes que existen, sin repetir, cantidad ≥ 1 y descuento de 0 a 100."""
+    """Líneas `[(variante, cantidad, descuento_pct, es_marra)]`: variantes que existen, sin repetir (una misma talla puede ir como
+    primera y como marra de remate), cantidad ≥ 1 y descuento de 0 a 100."""
     if not isinstance(lines, list) or not lines:
         fail("Agrega al menos una prenda a la venta.", "lineas")
     if len(lines) > catalog.MAX_INVOICE_LINES:
@@ -81,18 +82,20 @@ def clean_sale_lines(lines):
         variant_id = item.get("variante")
         if isinstance(variant_id, bool) or not isinstance(variant_id, int):
             fail(f"Elige la talla y el color de la fila {number}.", "lineas")
-        if variant_id in seen:
+        flawed = item.get("es_marra") is True
+        if (variant_id, flawed) in seen:
             fail("Una talla y color no puede repetirse: suma sus cantidades en una sola fila.", "lineas")
-        seen.add(variant_id)
+        seen.add((variant_id, flawed))
         quantity = whole(item.get("cantidad"), f"La cantidad de la fila {number} debe ser un entero mayor que cero.", "lineas")
         discount = whole(item.get("descuento_pct", 0), f"El descuento de la fila {number} debe ser un entero entre 0 y 100.", "lineas", minimum=0)
         if discount > 100:
             fail(f"El descuento de la fila {number} debe ser un entero entre 0 y 100.", "lineas")
-        rows.append((variant_id, quantity, discount))
-    variants = {v.id: v for v in Variante.objects.select_related("referencia").filter(pk__in=seen)}
-    if len(variants) != len(seen):
+        rows.append((variant_id, quantity, discount, flawed))
+    ids = {variant_id for variant_id, _ in seen}
+    variants = {v.id: v for v in Variante.objects.select_related("referencia").filter(pk__in=ids)}
+    if len(variants) != len(ids):
         fail("Alguna talla y color no existe.", "lineas")
-    return [(variants[variant_id], quantity, discount) for variant_id, quantity, discount in rows]
+    return [(variants[variant_id], quantity, discount, flawed) for variant_id, quantity, discount, flawed in rows]
 
 
 def label(variant):
@@ -115,16 +118,24 @@ def _issue(*, user, cliente_id, lineas, transportadora, numero_guia, observacion
     if transportadora and transportadora not in catalog.CARRIER_NAMES:
         fail("Elige una transportadora de la lista.", "transportadora")
     rows = clean_sale_lines(lineas)
+    from apps.finished import liquidation  # import local: la liquidación de marras (TE-169) depende de calidad
 
-    prices = {p.referencia_id: p for p in PrecioReferencia.objects.filter(referencia_id__in={v.referencia_id for v, _, _ in rows})}
-    unpriced = sorted({v.referencia.codigo for v, _, _ in rows if v.referencia_id not in prices})
+    normal = [row for row in rows if not row[3]]
+    prices = {p.referencia_id: p for p in PrecioReferencia.objects.filter(referencia_id__in={v.referencia_id for v, *_ in normal})}
+    unpriced = sorted({v.referencia.codigo for v, *_ in normal if v.referencia_id not in prices})
     if unpriced:
         fail(f"Falta el precio de venta de: {', '.join(unpriced)}. Pídele al Gerente que lo registre.", "lineas")
+    remate = {v.referencia_id: liquidation.remate_price(v.referencia_id) for v, *_, flawed in rows if flawed}
+    unvalued = sorted({v.referencia.codigo for v, *_, flawed in rows if flawed and not remate[v.referencia_id]})
+    if unvalued:
+        fail(f"Las marras de {', '.join(unvalued)} no tienen precio de remate (su valoración quedó incompleta).", "lineas")
 
-    stocks = lock_stock([variant.id for variant, _, _ in rows])
+    stocks = lock_stock([variant.id for variant, *_ in normal])
+    marra_stocks = liquidation.lock_marra_stock([variant.id for variant, *_, flawed in rows if flawed])
+    available = lambda v, flawed: (marra_stocks if flawed else stocks)[v.id].cantidad  # noqa: E731
     short = [
-        {"variante": v.id, "nombre": label(v), "disponible": stocks[v.id].cantidad, "pedido": quantity}
-        for v, quantity, _ in rows if stocks[v.id].cantidad < quantity
+        {"variante": v.id, "nombre": label(v) + (" (marra)" if flawed else ""), "disponible": available(v, flawed), "pedido": quantity}
+        for v, quantity, _, flawed in rows if available(v, flawed) < quantity
     ]
     if short:
         detail = "; ".join(f"{item['nombre']}: hay {item['disponible']} y pides {item['pedido']}" for item in short)
@@ -132,14 +143,17 @@ def _issue(*, user, cliente_id, lineas, transportadora, numero_guia, observacion
 
     cap = catalog.MAX_DISCOUNT[client.tipo]
     problems, computed = [], []
-    for variant, quantity, discount in rows:
-        price = prices[variant.referencia_id]
-        unit = unit_price_for(price, client.tipo)
+    for variant, quantity, discount, flawed in rows:
+        if flawed:  # remate (TE-169): precio = costo de fábrica de la marra; vale 0 en libros, así que no hay piso de costo
+            unit, cost = remate[variant.referencia_id], 0
+        else:
+            price = prices[variant.referencia_id]
+            unit, cost = unit_price_for(price, client.tipo), price.costo_fabrica
         if discount > cap:
             problems.append(f"{label(variant)}: el descuento máximo para un cliente {catalog.CLIENT_TYPE_NAMES[client.tipo].lower()} es {cap} %.")
-        elif unit * (100 - discount) < price.costo_fabrica * 100:
-            problems.append(f"{label(variant)}: con {discount} % el precio queda por debajo del costo de fábrica (${price.costo_fabrica:,}).".replace(",", "."))
-        computed.append((variant, quantity, discount, unit, price.costo_fabrica, line_amounts(unit, quantity, discount)))
+        elif not flawed and unit * (100 - discount) < cost * 100:
+            problems.append(f"{label(variant)}: con {discount} % el precio queda por debajo del costo de fábrica (${cost:,}).".replace(",", "."))
+        computed.append((variant, quantity, discount, unit, cost, line_amounts(unit, quantity, discount), flawed))
     if problems:
         fail(" ".join(problems), "lineas")
 
@@ -152,16 +166,23 @@ def _issue(*, user, cliente_id, lineas, transportadora, numero_guia, observacion
         base_gravable=totals["base"], iva_tarifa=catalog.IVA_RATE, iva_total=totals["iva"], total=totals["total"],
         valor_a_recaudar=totals["total"], token=token,
     )
-    for variant, quantity, discount, unit, cost, amounts in sorted(computed, key=lambda row: row[0].id):
-        stock = stocks[variant.id]
-        before = stock.cantidad
-        stock.cantidad = before - quantity
-        stock.save(update_fields=["cantidad", "updated_at"])
+    for variant, quantity, discount, unit, cost, amounts, flawed in sorted(computed, key=lambda row: (row[0].id, row[6])):
         DetalleVenta.objects.create(
             factura=invoice, variante=variant, referencia_codigo=variant.referencia.codigo, referencia_nombre=variant.referencia.nombre,
             talla=variant.talla, color=variant.color, cantidad=quantity, precio_unitario=unit, descuento_pct=discount, costo_fabrica=cost,
             subtotal=amounts["subtotal"], descuento=amounts["descuento"], base=amounts["base"], iva=amounts["iva"], total=amounts["total"],
+            es_marra=flawed,
         )
+        if flawed:
+            liquidation.move_marra(
+                marra_stocks[variant.id], variant, -quantity, finished_catalog.MARRA_SALE, user,
+                f"Remate {invoice.numero} a {client.nombre}", factura=invoice,
+            )
+            continue
+        stock = stocks[variant.id]
+        before = stock.cantidad
+        stock.cantidad = before - quantity
+        stock.save(update_fields=["cantidad", "updated_at"])
         MovimientoTerminado.objects.create(
             variante=variant, tipo=finished_catalog.SALE_EXIT, cantidad=-quantity, saldo_antes=before, saldo_despues=stock.cantidad,
             factura=invoice, usuario=user, motivo=f"Venta {invoice.numero} a {client.nombre}",
@@ -195,6 +216,29 @@ def issue_invoice(*, user, cliente, lineas, token, transportadora="", numero_gui
         raise already_invoiced(existing)
 
 
+def restock_lines(invoice, user, motivo):
+    """Reingresa las líneas de una factura: las de primera a producto terminado y las de remate a liquidación (TE-169)."""
+    from apps.finished import liquidation
+
+    lines = list(invoice.lineas.select_related("variante__referencia").order_by("variante_id", "id"))
+    stocks = lock_stock([line.variante_id for line in lines if not line.es_marra])
+    marra_stocks = liquidation.lock_marra_stock([line.variante_id for line in lines if line.es_marra])
+    for line in lines:
+        if line.es_marra:
+            liquidation.move_marra(
+                marra_stocks[line.variante_id], line.variante, line.cantidad, finished_catalog.MARRA_SALE_RETURN, user, motivo, factura=invoice,
+            )
+            continue
+        stock = stocks[line.variante_id]
+        before = stock.cantidad
+        stock.cantidad = before + line.cantidad
+        stock.save(update_fields=["cantidad", "updated_at"])
+        MovimientoTerminado.objects.create(
+            variante_id=line.variante_id, tipo=finished_catalog.SALE_RETURN, cantidad=line.cantidad, saldo_antes=before,
+            saldo_despues=stock.cantidad, factura=invoice, usuario=user, motivo=motivo[:255],
+        )
+
+
 @transaction.atomic
 def cancel_invoice(*, user, factura_id, motivo):
     """Anula una factura emitida: las unidades vuelven al inventario por el libro y el número no se reutiliza."""
@@ -215,17 +259,7 @@ def cancel_invoice(*, user, factura_id, motivo):
     from apps.shipping import services as shipping_services  # import local: shipping depende de sales
 
     shipping_services.release_guide_for_cancellation(invoice, user)  # con guía despachada se rechaza; por despachar, se anula la guía
-    lines = list(invoice.lineas.order_by("variante_id"))
-    stocks = lock_stock([line.variante_id for line in lines])
-    for line in lines:
-        stock = stocks[line.variante_id]
-        before = stock.cantidad
-        stock.cantidad = before + line.cantidad
-        stock.save(update_fields=["cantidad", "updated_at"])
-        MovimientoTerminado.objects.create(
-            variante_id=line.variante_id, tipo=finished_catalog.SALE_RETURN, cantidad=line.cantidad, saldo_antes=before,
-            saldo_despues=stock.cantidad, factura=invoice, usuario=user, motivo=f"Anulación de {invoice.numero}: {reason}"[:255],
-        )
+    restock_lines(invoice, user, f"Anulación de {invoice.numero}: {reason}")
     invoice.estado = catalog.STATUS_CANCELLED
     invoice.motivo_anulacion = reason
     invoice.anulada_por = user
@@ -317,18 +351,7 @@ def register_return(*, user, factura_id, motivo):
         fail("Indica el motivo de la devolución (mínimo 5 caracteres).", "motivo")
     reason = reason[:255]
 
-    lines = list(invoice.lineas.order_by("variante_id"))
-    stocks = lock_stock([line.variante_id for line in lines])
-    for line in lines:
-        stock = stocks[line.variante_id]
-        s_before = stock.cantidad
-        stock.cantidad = s_before + line.cantidad
-        stock.save(update_fields=["cantidad", "updated_at"])
-        MovimientoTerminado.objects.create(
-            variante_id=line.variante_id, tipo=finished_catalog.SALE_RETURN, cantidad=line.cantidad, saldo_antes=s_before,
-            saldo_despues=stock.cantidad, factura=invoice, usuario=user,
-            motivo=f"Devolución contraentrega de {invoice.numero}: {reason}"[:255],
-        )
+    restock_lines(invoice, user, f"Devolución contraentrega de {invoice.numero}: {reason}")
 
     invoice.estado_cobro = catalog.COLLECT_RETURNED
     invoice.motivo_devolucion = reason

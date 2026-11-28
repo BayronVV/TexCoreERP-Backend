@@ -182,7 +182,7 @@ class DetalleVentaSerializer(serializers.ModelSerializer):
         model = DetalleVenta
         fields = [
             "id", "variante", "referencia_codigo", "referencia_nombre", "talla", "color", "cantidad", "precio_unitario", "descuento_pct",
-            "subtotal", "descuento", "base", "iva", "total",
+            "subtotal", "descuento", "base", "iva", "total", "es_marra",
         ]
 
 
@@ -283,6 +283,9 @@ class LineaVentaInputSerializer(serializers.Serializer):
     variante = serializers.IntegerField(help_text="Id de la variante (talla y color)")
     cantidad = serializers.IntegerField(min_value=1)
     descuento_pct = serializers.IntegerField(min_value=0, max_value=100, required=False, default=0, help_text="Descuento que decide el vendedor")
+    es_marra = serializers.BooleanField(
+        required=False, default=False, help_text="Venta de remate: sale de liquidación al precio de remate, sin piso de costo (TE-169)",
+    )
 
 
 class FacturaInputSerializer(serializers.Serializer):

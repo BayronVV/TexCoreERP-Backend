@@ -46,6 +46,7 @@ WEAK = {
     "LineaCompra": "orden", "RecepcionLinea": "recepcion", "MarraDetalle": "inspeccion",
     "IngresoLinea": "ingreso", "AjusteLinea": "ajuste", "DetalleVenta": "factura",
     "HistorialPrecioReferencia": "precio_referencia", "EventoGuia": "guia",
+    "ReprocesoLinea": "reproceso",
 }
 # Nombre curado (verbo en español) de cada clave foránea entre entidades de negocio:
 # (modelo que guarda la FK, campo) -> verbo. Cardinalidad: 1 en el lado referenciado, N en el que guarda la FK.
@@ -103,6 +104,18 @@ RELATION_NAMES = {
     ("MovimientoTerminado", "ajuste"): "Genera",
     ("MovimientoTerminado", "factura"): "Despacha",
     ("MovimientoTerminado", "lote"): "Rastrea",
+    ("MovimientoTerminado", "reproceso"): "Devuelve a primera",
+    ("StockMarra", "variante"): "Se liquida en",
+    ("IngresoMarra", "inspeccion"): "Liquida",
+    ("IngresoMarra", "lote"): "Liquida marras de",
+    ("OrdenReproceso", "inspeccion"): "Se reprocesa en",
+    ("OrdenReproceso", "lote"): "Reprocesa marras de",
+    ("ReprocesoLinea", "reproceso"): "Detalla",
+    ("ReprocesoLinea", "variante"): "Se repara en",
+    ("MovimientoMarra", "variante"): "Se mueve en liquidación",
+    ("MovimientoMarra", "ingreso"): "Origina",
+    ("MovimientoMarra", "reproceso"): "Mueve",
+    ("MovimientoMarra", "factura"): "Remata",
     ("PrecioReferencia", "referencia"): "Tiene precio",
     ("HistorialPrecioReferencia", "precio_referencia"): "Registra cambios",
     ("FacturaVenta", "cliente"): "Compra",

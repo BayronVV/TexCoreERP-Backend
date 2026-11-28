@@ -393,7 +393,7 @@
     <bpmn:sequenceFlow id="Flow_54" sourceRef="T25" targetRef="E3" />
     <bpmn:textAnnotation id="A1"><bpmn:text>No existe «rechazar»: si el Gerente no aprueba, Producción cancela la orden indicando el motivo.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_A1" associationDirection="None" sourceRef="E1" targetRef="A1" />
-    <bpmn:textAnnotation id="A4"><bpmn:text>Defectos: las marras se registran con su defecto, restan de las aptas y no entran al inventario.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A4"><bpmn:text>Defectos: las marras van a liquidación a precio de remate; las corregibles se reparan una vez y, si quedan bien, vuelven a primera.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_A4" associationDirection="None" sourceRef="T15" targetRef="A4" />
     <bpmn:textAnnotation id="A5"><bpmn:text>Opcional: solo cuando hay descuadre; exige un motivo.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_A5" associationDirection="None" sourceRef="G4" targetRef="A5" />

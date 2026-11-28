@@ -2,7 +2,7 @@
 
 Revisa que la base cuente una sola historia que se pueda seguir por todos los módulos:
 
-- **Libros:** en inventario, producto terminado y cartera cada movimiento cuadra (saldo después = saldo antes ± cantidad), cada
+- **Libros:** en inventario, producto terminado, marras en liquidación (HU 6.4) y cartera cada movimiento cuadra (saldo después = saldo antes ± cantidad), cada
   movimiento parte del saldo en que quedó el anterior y el saldo guardado es el del último movimiento. Se incluyen los registros con
   borrado lógico para no esconder ningún movimiento. Las cantidades se comparan exactas (`Decimal` o enteros).
 - **Huérfanos:** ningún registro activo cuelga de un padre borrado (lote sin orden, inspección sin lote, ingreso sin inspección,
@@ -78,6 +78,23 @@ def finished_ledger():
     return problems
 
 
+def marras_ledger():
+    """Libro de liquidación de marras (TE-169): cada saldo es el de su último movimiento."""
+    from apps.finished.models import MovimientoMarra, StockMarra
+
+    by_variant = defaultdict(list)
+    for row in MovimientoMarra.all_objects.order_by("id"):
+        by_variant[row.variante_id].append(row)
+    stock = {row.variante_id: row.cantidad for row in StockMarra.all_objects.all()}
+    problems = []
+    for variant_id in sorted(set(by_variant) | set(stock)):
+        found, last = _chain(by_variant.get(variant_id, []), f"Marras (variante {variant_id})", "saldo_antes", "saldo_despues", lambda row: row.cantidad)
+        problems += found
+        if stock.get(variant_id, 0) != (last or 0):
+            problems.append(f"Marras (variante {variant_id}): el saldo guardado es {stock.get(variant_id, 0)} y el libro dice {last or 0}.")
+    return problems
+
+
 def receivables_ledger():
     from apps.sales.models import MovimientoCartera, SaldoFinanciero
 
@@ -127,7 +144,7 @@ def orphans():
         ("Línea de factura", DetalleVenta.objects.filter(factura__deleted_at__isnull=False)),
         ("Guía", Guia.objects.filter(factura__deleted_at__isnull=False)),
         ("Movimiento de producto terminado sin documento",
-         MovimientoTerminado.objects.filter(ingreso__isnull=True, ajuste__isnull=True, factura__isnull=True)),
+         MovimientoTerminado.objects.filter(ingreso__isnull=True, ajuste__isnull=True, factura__isnull=True, reproceso__isnull=True)),
     ]
     return [f"{label}: {queryset.count()} registro(s) huérfano(s)." for label, queryset in checks if queryset.exists()]
 
@@ -160,6 +177,7 @@ CHECKS = [
     ("Libro de inventario", inventory_ledger),
     ("Libro de producto terminado", finished_ledger),
     ("Libro de cartera", receivables_ledger),
+    ("Libro de marras en liquidación", marras_ledger),
     ("Inventario = Producto Terminado por referencia", inventory_matches_finished),
     ("Registros huérfanos", orphans),
     ("Trazabilidad de punta a punta", traceability),

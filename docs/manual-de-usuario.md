@@ -419,11 +419,16 @@ llegaron dañadas de lavandería ya se descontaron en la recepción de lavander�
 personas intentan inspeccionar el mismo lote a la vez, solo se guarda la primera y la otra recibe el aviso de que el lote ya fue inspeccionado.
 
 !!! warning "Qué todavía no hace"
-    - **Corrección:** si digitaste mal una inspección, el sistema no permite editarla ni anularla. Avisa a quien administre el sistema; cómo corregirlas es una
-      pregunta pendiente para el responsable del producto.
-    - **Reproceso:** marcar un defecto como corregible no inicia ningún reproceso; solo queda registrado.
-    - **Valor de las marras:** no se calcula su costo, y las marras no tienen inventario. Las aptas pasan al inventario final desde *Producto Terminado → Ingreso* (sección 8).
+    - **Corrección:** una inspección no se edita; si se digitó mal, se anula con motivo y se registra de nuevo (ver «Si la inspección se digitó mal»).
+    - **Reproceso y valor de las marras:** ya existen (HU 6.4): las marras van a *Producto Terminado → Liquidación de marras* y las corregibles
+      se pueden reparar una vez desde *Producción → Reproceso de marras*.
     - **Muestreo:** se clasifica el lote completo, no una muestra.
+
+### Si la inspección se digitó mal
+
+En **Inspecciones → Ver** aparece «Anular inspección» mientras nada haya salido de ella. Escribe el motivo: el lote vuelve a la lista de
+lotes por inspeccionar y la registras de nuevo. El detalle muestra además la **valoración**: costo de fábrica por prenda, costo por apta y
+precio de remate de las marras (o el aviso de «costo incompleto» si falta una tarifa).
 
 ## 8. Secretaria y Vendedor: producto terminado
 
@@ -449,6 +454,19 @@ cuántas *sobran*. El botón **Registrar ingreso** queda desactivado hasta que l
 **Qué pasa con un ingreso registrado.** Cada inspección se ingresa **una sola vez**. Sale de la lista de pendientes y aparece en **Ingresos registrados** (código `IPT-0001`,
 lote, referencia, fecha, aptas, ubicación y quién ingresó); **Ver** abre el reparto por talla con lo planificado y la diferencia. Si dos personas intentan ingresar la
 misma inspección a la vez, solo se guarda la primera y la otra recibe el aviso de que ya fue ingresada.
+
+### Liquidación de marras
+
+En **Producto Terminado → Liquidación de marras** aparecen las inspecciones con marras por ingresar. Pulsa **Ingresar** y reparte las marras
+por talla y color (la suma debe ser exactamente las marras). Quedan en un inventario aparte, a precio de remate y con valor en libros $0.
+La misma pantalla muestra las existencias de liquidación y sus movimientos.
+
+**Reproceso (Jefe de Producción):** en **Producción y Trazabilidad → Reproceso de marras** se mandan a reparar las marras corregibles (un
+solo intento por prenda). Al cerrar el reproceso se indica cuántas quedaron bien: esas vuelven al inventario vendible a precio normal y
+las demás se quedan como marra definitiva.
+
+**Venta de remate (Vendedor):** en **Nueva venta**, abre «Marras en liquidación» y escribe la cantidad: la línea va al precio de remate y
+sale del inventario de liquidación.
 
 ### Existencias
 

@@ -149,6 +149,7 @@ class DetalleVenta(BaseModel):
     precio_unitario = models.PositiveBigIntegerField()
     descuento_pct = models.PositiveSmallIntegerField(default=0)
     costo_fabrica = models.PositiveBigIntegerField(help_text="Copia del costo de fábrica al vender (auditoría del piso)")
+    es_marra = models.BooleanField(default=False, help_text="Venta de remate: sale del stock de liquidación, sin piso de costo (TE-169)")
     subtotal = models.PositiveBigIntegerField()
     descuento = models.PositiveBigIntegerField()
     base = models.PositiveBigIntegerField()

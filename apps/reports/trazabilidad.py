@@ -16,7 +16,7 @@ from django.db.models import Count, F, Prefetch, Window
 from django.db.models.functions import RowNumber
 from django.http import Http404
 
-from apps.finished.models import IngresoLinea, IngresoTerminado, MovimientoTerminado
+from apps.finished.models import IngresoLinea, IngresoMarra, IngresoTerminado, MovimientoTerminado, OrdenReproceso
 from apps.inventory import catalog as inventory_catalog
 from apps.inventory.models import Movimiento, OrdenLinea
 from apps.production import catalog as production_catalog
@@ -204,6 +204,17 @@ def lot_trace(user, code):
             "aptas": inspection.aptas,
             "marras": inspection.marras,
             "defectos": [{"defecto": row.defecto_nombre, "cantidad": row.cantidad} for row in inspection.trace_defects],
+            # HU 6.4 (TE-169): valoración y destino de las marras (liquidación y reproceso)
+            "costo_fabrica_unitario": inspection.costo_fabrica_unitario,
+            "costo_apta": inspection.costo_apta,
+            "valor_remate_total": inspection.valor_remate_total,
+            "costo_completo": inspection.costo_completo,
+            "liquidacion": next(({"codigo": row.codigo, "fecha": row.fecha, "marras": row.marras}
+                                 for row in IngresoMarra.objects.filter(inspeccion=inspection).order_by("id")), None),
+            "reprocesos": [{
+                "codigo": row.codigo, "estado": row.estado, "enviadas": row.enviadas, "reparadas": row.reparadas,
+                "no_reparadas": row.no_reparadas,
+            } for row in OrdenReproceso.objects.filter(inspeccion=inspection).order_by("id")],
         }}
 
     if _grant(user, "ingreso"):

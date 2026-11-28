@@ -247,7 +247,7 @@ def note(i, texto, lane, col, node_id, a_side, n_side, dy=0, w=150, h=56):
 
 note("A1", "No existe «rechazar»: si el Gerente no aprueba, Producción cancela la orden indicando el motivo.",
      "L_GER", 4.5, "E1", "l", "r", w=320, h=44)
-note("A4", "Defectos: las marras se registran con su defecto, restan de las aptas y no entran al inventario.",
+note("A4", "Defectos: las marras van a liquidación a precio de remate; las corregibles se reparan una vez y, si quedan bien, vuelven a primera.",
      "L_TER", 16.5, "T15", "r", "l", w=320, h=44)
 note("A5", "Opcional: solo cuando hay descuadre; exige un motivo.",
      "L_TER", 20, "G4", "b", "t", w=150, h=44)

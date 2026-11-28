@@ -143,6 +143,25 @@ class DevolucionVendedorReporteSerializer(serializers.Serializer):
     flete_vendedor = serializers.IntegerField()
 
 
+class MarrasReporteSerializer(serializers.Serializer):
+    """Marras, reproceso y remate (HU 6.4, TE-169): calidad a la primera, recuperación y su desglose."""
+    inspeccionadas = serializers.IntegerField()
+    aptas_primera = serializers.IntegerField()
+    marras = serializers.IntegerField()
+    fpy_pct = serializers.FloatField(allow_null=True, help_text="Aptas a la primera ÷ inspeccionadas")
+    aprovechamiento_pct = serializers.FloatField(allow_null=True, help_text="(Aptas + reparadas) ÷ inspeccionadas")
+    valor_remate_inspeccionado = serializers.IntegerField()
+    reproceso_enviadas = serializers.IntegerField()
+    reproceso_reparadas = serializers.IntegerField()
+    tasa_recuperacion_pct = serializers.FloatField(allow_null=True)
+    costo_reproceso = serializers.IntegerField()
+    remate_unidades = serializers.IntegerField()
+    recuperacion_remate = serializers.IntegerField()
+    por_lavanderia = serializers.ListField(child=serializers.DictField())
+    por_referencia = serializers.ListField(child=serializers.DictField())
+    por_defecto = serializers.ListField(child=serializers.DictField())
+
+
 class ReporteGerencialSerializer(serializers.Serializer):
     """Respuesta completa del tablero gerencial: filtros, KPIs y tablas analíticas."""
     filtros_aplicados = serializers.DictField()
@@ -152,6 +171,7 @@ class ReporteGerencialSerializer(serializers.Serializer):
     ventas_por_referencia = VentaReferenciaReporteSerializer(many=True)
     ventas_detalle = VentaDetalleReporteSerializer(many=True)
     devoluciones_por_vendedor = DevolucionVendedorReporteSerializer(many=True)
+    marras = MarrasReporteSerializer()
 
 
 class ReporteRefrescoSerializer(serializers.Serializer):

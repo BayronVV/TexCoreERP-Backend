@@ -105,9 +105,11 @@ La referencia exacta de cada ruta está en Swagger. Este resumen sirve para deci
 | Simular la producción, ver órdenes, lotes, historial, monitor, costos, operarios, máquinas y asignaciones | `produccion.ver` |
 | Crear y anular órdenes de producción, controlar los tiempos de un lote, asignar o desvincular recursos, crear o editar operarios y máquinas, registrar tarifas | `produccion.gestionar` |
 | Consultar el catálogo de defectos, los lotes por inspeccionar y las inspecciones | `calidad.ver` |
-| Crear, editar, activar y desactivar defectos; registrar la inspección de un lote | `calidad.gestionar` |
+| Crear, editar, activar y desactivar defectos; registrar la inspección de un lote; **anular una inspección mal digitada** sin consumo posterior | `calidad.gestionar` |
 | Consultar las inspecciones por ingresar, los ingresos, las existencias en matriz y el libro de movimientos de producto terminado | `producto_terminado.ver` |
-| Ingresar al inventario final las aptas de una inspección | `producto_terminado.gestionar` |
+| Ingresar al inventario final las aptas de una inspección; **ingresar sus marras a liquidación** por talla | `producto_terminado.gestionar` |
+| **Mandar marras corregibles a reproceso y cerrarlo** (las reparadas vuelven a primera) | `produccion.gestionar` |
+| **Vender marras a precio de remate** (línea marcada como marra en Nueva venta) | `ventas.gestionar` |
 | Consultar los ajustes manuales y sus motivos | `producto_terminado.ver` |
 | Ajustar el inventario de producto terminado contra el conteo físico | `producto_terminado.ajustar` |
 | Consultar clientes, precios, facturas (con su detalle y PDF), los metadatos de ventas y el resumen de cartera (`/api/ventas/cartera/resumen/`) | `ventas.ver` |

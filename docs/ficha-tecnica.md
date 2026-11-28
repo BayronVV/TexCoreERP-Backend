@@ -90,7 +90,7 @@ Entregas integradas en `pruebas` y `main`: compras con aprobación independiente
 | Pruebas automatizadas del frontend | 267 (lógica de las pantallas, persistencia de filtros y manejo de errores UI), todas aprobadas |
 | Rutas de la API | 123 (sin contar `/api/docs/`, `/api/redoc/` ni `/api/schema/`): 8 públicas (salud, registro, inicio de sesión, renovación y recuperación de contraseña), 1 de sesión (`/api/auth/me/`) y 114 que exigen sesión y un permiso (`HasPermission`) |
 | Documentación de la API | 166 operaciones descritas; el esquema se valida con `manage.py spectacular --validate --fail-on-warn` y sale con **0 errores y 0 advertencias** |
-| Modelo de datos | 56 tablas en 9 apps (usuarios, inventario, referencias, producción, compras, calidad, producto terminado, ventas y envíos), con diagrama entidad-relación generado desde los modelos y diagrama de clases de análisis. La app de reportes agrega dos vistas SQL materializadas |
+| Modelo de datos | 61 tablas en 9 apps (usuarios, inventario, referencias, producción, compras, calidad, producto terminado, ventas y envíos), con diagrama entidad-relación generado desde los modelos y diagrama de clases de análisis. La app de reportes agrega dos vistas SQL materializadas |
 | Tiempo de respuesta medido | Consulta a la base en producción (`/api/health/db/`): mediana 0,41 s, n = 15 (7 oct 2026) |
 
 ## Requerimientos

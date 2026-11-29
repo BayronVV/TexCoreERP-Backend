@@ -484,6 +484,8 @@ Política acordada con el PO (03/11/2026) y decisiones del 28/11/2026:
   reingresa a liquidación.
 - **Reporte:** el tablero gerencial trae el bloque `marras`: aptas a la primera (FPY), aprovechamiento con reproceso, tasa de
   recuperación del reproceso, costo del reproceso, unidades y valor rematado, y marras por lavandería, referencia y defecto.
+- **Auditoría:** anular una inspección (`inspeccion.anular`), ingresar marras a liquidación (`marras.liquidar`) y crear o cerrar un
+  reproceso (`reproceso.crear`, `reproceso.cerrar`) quedan en la auditoría de operaciones críticas (HU 1.5).
 - **Fuera de alcance:** la nota débito a la lavandería por marras (ya responde por merma y dañadas en la recepción), varios intentos
   de reproceso y una categoría de «segunda reparada».
 
@@ -492,7 +494,7 @@ Política acordada con el PO (03/11/2026) y decisiones del 28/11/2026:
 | `/api/calidad/inspecciones/<id>/anular/` | POST | `calidad.gestionar` | Anula una inspección sin consumo posterior (`motivo`). |
 | `/api/terminado/liquidacion/pendientes/` | GET | `producto_terminado.ver` | Inspecciones con marras por ingresar a liquidación. |
 | `/api/terminado/liquidacion/ingresos/` | GET, POST | `producto_terminado.ver` / `.gestionar` | Ingresos a liquidación; el POST reparte las marras por talla (`IML-0001`). |
-| `/api/terminado/liquidacion/existencias/` | GET | `producto_terminado.ver` o `ventas.ver` | Marras por talla y color con su precio de remate. |
+| `/api/terminado/liquidacion/existencias/` | GET | `producto_terminado.ver`, `ventas.ver` o `produccion.ver` | Marras por talla y color con su precio de remate. |
 | `/api/terminado/liquidacion/movimientos/` | GET | `producto_terminado.ver` | Libro de liquidación. |
 | `/api/terminado/reprocesos/reprocesables/` | GET | `produccion.ver` o `producto_terminado.ver` | Corregibles en liquidación que todavía tienen su intento. |
 | `/api/terminado/reprocesos/` | GET, POST | `produccion.ver` o `producto_terminado.ver` / `produccion.gestionar` | Órdenes de reproceso; el POST manda a reparar. |
@@ -1034,12 +1036,13 @@ es exacta.
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /api/trazabilidad/buscar/?codigo=` | Resuelve un código exacto (lote, OP, factura, inspección, ingreso, RD o guía) |
+| `GET /api/trazabilidad/buscar/?codigo=` | Resuelve un código exacto (lote, OP, factura, inspección, ingreso, RD o guía) **solo si el usuario puede consultar ese módulo** (lote u OP: producción; inspección: calidad; ingreso: producto terminado; factura: ventas; RD o guía: envíos); si no, responde como código inexistente para no revelar facturas, guías ni lotes |
 | `GET /api/trazabilidad/lotes/<codigo>/` | Ficha del lote con su conciliación |
 | `GET /api/trazabilidad/facturas/<numero>/` | Ficha de la factura |
 
 Cada bloque usa `select_related` y `Prefetch(to_attr=…)`, y las compras previas y los lotes de origen salen de una sola consulta con
-`Window(RowNumber())` por partición: el número de consultas no crece con las filas (`apps/reports/test_trazabilidad.py`).
+`Window(RowNumber())` por partición: el número de consultas no crece con las filas (`apps/reports/test_trazabilidad.py`). El
+encabezado de la ficha del lote solo muestra la referencia con `referencias.ver` (como su bloque).
 
 ## Datos de demostración
 

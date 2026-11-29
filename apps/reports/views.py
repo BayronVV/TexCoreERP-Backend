@@ -109,7 +109,7 @@ class TrazabilidadBuscarView(APIView):
         responses={200: OpenApiResponse(description="Resultado de la búsqueda")},
     )
     def get(self, request):
-        return Response(trazabilidad.search(request.query_params.get("codigo", "")))
+        return Response(trazabilidad.search(request.user, request.query_params.get("codigo", "")))
 
 
 @extend_schema(tags=["trazabilidad"])

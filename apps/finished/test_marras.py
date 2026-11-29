@@ -236,3 +236,51 @@ class MarrasFlowTests(TestCase):
         self.assertEqual(report["inspeccionadas"], report["aptas_primera"] + report["marras"])
         self.assertTrue(report["por_defecto"])
         self.assertEqual(self.seller.get(reverse("reportes-gerencial")).status_code, 403)
+
+
+    # ------------------------------------------------------------ revisión posterior de TE-186 (observaciones de Bayron)
+    def test_produccion_consulta_la_liquidacion_para_mandar_a_reproceso(self):
+        response = self.production.get(reverse("terminado_liquidacion_existencias"), {"referencia": self.lot.orden.referencia_id})
+        self.assertEqual(response.status_code, 200)
+
+    def test_el_cierre_rechaza_tallas_repetidas(self):
+        data = self.inspect(fixable=3, final=2)
+        self.liquidate(data)
+        order = self.production.post(reverse("terminado_reprocesos"), {
+            "inspeccion": data["id"], "responsable": "Taller", "lineas": [{"variante": self.variants[0].id, "cantidad": 2}],
+        }, format="json").data
+        repeated = [{"variante": self.variants[0].id, "reparadas": 2}, {"variante": self.variants[0].id, "reparadas": 0}]
+        response = self.production.post(reverse("terminado_reproceso_cerrar", args=[order["id"]]), {"lineas": repeated}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(OrdenReproceso.objects.get(pk=order["id"]).estado, catalog.REWORK_OPEN)
+
+    def test_las_operaciones_de_marras_quedan_en_la_auditoria(self):
+        from apps.users.models import AuditRecord
+
+        data = self.inspect()
+        self.liquidate(data)
+        self.production.post(reverse("terminado_reprocesos"), {
+            "inspeccion": data["id"], "responsable": "Taller", "lineas": [{"variante": self.variants[0].id, "cantidad": 1}],
+        }, format="json")
+        actions = set(AuditRecord.objects.values_list("action", flat=True))
+        self.assertTrue({"marras.liquidar", "reproceso.crear"} <= actions, actions)
+
+    def test_pendientes_y_reprocesables_sin_consultas_por_fila(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        def count(url):
+            client = self.secretary if "liquidacion" in url else self.production
+            client.get(reverse(url))  # primero, para que los permisos del usuario queden en caché
+            with CaptureQueriesContext(connection) as ctx:
+                self.assertEqual(client.get(reverse(url)).status_code, 200)
+            return len(ctx.captured_queries)
+
+        reworkable = count("terminado_reprocesables")  # la inspección de la siembra con su corregible pendiente
+        data = self.inspect()
+        pending = self.secretary.get(reverse("terminado_liquidacion_pendientes")).json()
+        self.assertEqual([row["id"] for row in pending], [data["id"]])  # la inspección nueva aparece por ingresar
+        self.assertTrue(pending[0]["variantes"])
+        self.assertEqual(count("terminado_liquidacion_pendientes"), 2)  # inspecciones y variantes, en una consulta cada una
+        self.liquidate(data)
+        self.assertEqual(count("terminado_reprocesables"), reworkable)  # una inspección más, mismas consultas

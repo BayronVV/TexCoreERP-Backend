@@ -10,7 +10,7 @@
 - Todo saldo cambia con su movimiento en la misma transacción y con la fila bloqueada; nunca queda negativo.
 """
 from django.db import IntegrityError, transaction
-from django.db.models import Sum
+from django.db.models import Exists, OuterRef, Sum
 from django.utils import timezone
 
 from apps.inventory import catalog as inventory_catalog
@@ -68,7 +68,8 @@ def _locked_inspection(inspeccion_id):
 def pending_liquidations():
     """Inspecciones con marras que todavía no entraron a liquidación."""
     return (
-        Inspeccion.objects.filter(marras__gt=0).exclude(ingresos_marra__deleted_at__isnull=True)
+        Inspeccion.objects.filter(marras__gt=0)
+        .exclude(Exists(IngresoMarra.objects.filter(inspeccion=OuterRef("pk"))))
         .exclude(lote__orden__orden_salida__estado=inventory_catalog.STATUS_CANCELLED)
         .select_related("lote__orden__referencia").order_by("fecha", "id")
     )
@@ -103,6 +104,19 @@ def corregibles_available(inspection):
     corregibles = MarraDetalle.objects.filter(inspeccion=inspection, corregible=True).aggregate(total=Sum("cantidad"))["total"] or 0
     sent = OrdenReproceso.objects.filter(inspeccion=inspection).aggregate(total=Sum("enviadas"))["total"] or 0
     return corregibles - sent
+
+
+def corregibles_available_many(inspection_ids):
+    """`{id de inspección: corregibles sin reprocesar}` para varias inspecciones con dos consultas (sin N+1)."""
+    fixable = dict(
+        MarraDetalle.objects.filter(inspeccion_id__in=inspection_ids, corregible=True)
+        .values("inspeccion_id").annotate(total=Sum("cantidad")).values_list("inspeccion_id", "total")
+    )
+    sent = dict(
+        OrdenReproceso.objects.filter(inspeccion_id__in=inspection_ids)
+        .values("inspeccion_id").annotate(total=Sum("enviadas")).values_list("inspeccion_id", "total")
+    )
+    return {pk: (fixable.get(pk) or 0) - (sent.get(pk) or 0) for pk in inspection_ids}
 
 
 @transaction.atomic

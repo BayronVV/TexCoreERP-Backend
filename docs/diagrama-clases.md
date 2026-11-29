@@ -1,5 +1,7 @@
 # Diagrama de clases de análisis (H07)
 
+Los diagramas de casos de uso, de secuencia del flujo crítico y de despliegue están en [Diagramas UML](diagramas-uml.md).
+
 Modelo de análisis **Interfaz (`<<boundary>>`) – Control (`<<control>>`) – Entidad (`<<entity>>`)** para todos los módulos de negocio de TexCore ERP, con su correspondencia verificada frente a las clases reales en React (Frontend) y Django / DRF (Backend).
 
 ---

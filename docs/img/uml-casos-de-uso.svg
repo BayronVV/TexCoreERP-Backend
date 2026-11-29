@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1063" viewBox="0 0 1500 1063">
+<title>Casos de uso de TexCore ERP</title>
+<rect width="1500" height="1063" fill="#ffffff"/>
+<text x="750.0" y="34.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#1f2937">Diagrama de casos de uso · TexCore ERP</text>
+<text x="750.0" y="56.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#6b7280">Casos de uso CU-01 a CU-21 de la matriz de trazabilidad · actores: roles base del sistema y servicios externos</text>
+<rect x="340.0" y="100" width="840.0" height="899.0" rx="10" fill="#fafafa" stroke="#1f2937" stroke-width="1.6"/>
+<text x="760.0" y="124.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#b91c1c">Sistema TexCore ERP</text>
+<polyline points="136.0,370.0 374.0,156.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,370.0 352.0,336.0 634.0,336.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1306.0,336.0 1168.0,336.0 886.0,336.0" fill="none" stroke="#374151" stroke-width="1.1" stroke-dasharray="5 4"/>
+<polyline points="136.0,220.0 374.0,228.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,520.0 374.0,300.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,520.0 374.0,372.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 352.0,408.0 634.0,408.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,520.0 352.0,408.0 634.0,408.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,588.0 1168.0,408.0 886.0,408.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 374.0,444.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 374.0,516.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 374.0,588.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 374.0,660.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 374.0,732.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 352.0,480.0 634.0,480.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,588.0 1168.0,480.0 886.0,480.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 374.0,804.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 374.0,876.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 374.0,948.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,458.0 1146.0,156.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,670.0 352.0,552.0 634.0,552.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,458.0 1168.0,552.0 886.0,552.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,718.0 1168.0,552.0 886.0,552.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,718.0 1146.0,228.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,588.0 1146.0,300.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,848.0 1146.0,372.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,588.0 1146.0,372.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="136.0,520.0 352.0,624.0 634.0,624.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,718.0 1168.0,624.0 886.0,624.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,848.0 1168.0,624.0 886.0,624.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1306.0,986.0 1168.0,624.0 886.0,624.0" fill="none" stroke="#374151" stroke-width="1.1" stroke-dasharray="5 4"/>
+<polyline points="1354.0,718.0 1146.0,444.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,588.0 1146.0,444.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,588.0 1146.0,516.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<polyline points="1354.0,588.0 1146.0,588.0" fill="none" stroke="#374151" stroke-width="1.1"/>
+<ellipse cx="500" cy="156.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="150.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-01</text>
+<text x="500.0" y="166.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Registrarse e iniciar sesión</text>
+<ellipse cx="760" cy="336.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="760.0" y="330.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-02</text>
+<text x="760.0" y="346.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Recuperar la contraseña</text>
+<ellipse cx="500" cy="228.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="218.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-03</text>
+<text x="500.0" y="233.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Gestionar usuarios, roles y</text>
+<text x="500.0" y="247.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">permisos</text>
+<ellipse cx="500" cy="300.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="294.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-04</text>
+<text x="500.0" y="310.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Gestionar proveedores y catálogo</text>
+<ellipse cx="500" cy="372.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="362.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-05</text>
+<text x="500.0" y="377.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Registrar movimientos y alertas</text>
+<text x="500.0" y="391.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">de stock</text>
+<ellipse cx="760" cy="408.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="760.0" y="398.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-05b</text>
+<text x="760.0" y="413.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Solicitar, aprobar y recibir</text>
+<text x="760.0" y="427.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">compras</text>
+<ellipse cx="500" cy="444.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="434.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-06</text>
+<text x="500.0" y="449.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Gestionar referencias y ficha</text>
+<text x="500.0" y="463.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">técnica</text>
+<ellipse cx="500" cy="516.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="510.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-07</text>
+<text x="500.0" y="526.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Validar material para producir</text>
+<ellipse cx="500" cy="588.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="582.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-08</text>
+<text x="500.0" y="598.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Generar órdenes y lotes</text>
+<ellipse cx="500" cy="660.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="654.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-09</text>
+<text x="500.0" y="670.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Controlar tiempos por etapa</text>
+<ellipse cx="500" cy="732.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="726.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-10</text>
+<text x="500.0" y="742.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Asignar operarios y máquinas</text>
+<ellipse cx="760" cy="480.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="760.0" y="470.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-11</text>
+<text x="760.0" y="485.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Monitorear el estado de los</text>
+<text x="760.0" y="499.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">lotes</text>
+<ellipse cx="500" cy="804.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="798.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-12</text>
+<text x="500.0" y="814.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Liquidar el costo de la orden</text>
+<ellipse cx="500" cy="876.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="870.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-13</text>
+<text x="500.0" y="886.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Remitir lotes a lavandería</text>
+<ellipse cx="500" cy="948.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="500.0" y="942.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-14</text>
+<text x="500.0" y="958.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Recibir y cotejar la lavandería</text>
+<ellipse cx="1020" cy="156.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1020.0" y="150.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-15</text>
+<text x="1020.0" y="166.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Inspeccionar la calidad del lote</text>
+<ellipse cx="760" cy="552.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="760.0" y="542.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-15b</text>
+<text x="760.0" y="557.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Valorar, liquidar y reprocesar</text>
+<text x="760.0" y="571.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">marras</text>
+<ellipse cx="1020" cy="228.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1020.0" y="218.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-16</text>
+<text x="1020.0" y="233.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Ingresar y ajustar producto</text>
+<text x="1020.0" y="247.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">terminado</text>
+<ellipse cx="1020" cy="300.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1020.0" y="290.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-12b</text>
+<text x="1020.0" y="305.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Fijar precios con el costo de</text>
+<text x="1020.0" y="319.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">fábrica</text>
+<ellipse cx="1020" cy="372.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1020.0" y="366.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-17</text>
+<text x="1020.0" y="382.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Facturar una venta (POS)</text>
+<ellipse cx="760" cy="624.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="760.0" y="618.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-18</text>
+<text x="760.0" y="634.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Gestionar guías y despachos</text>
+<ellipse cx="1020" cy="444.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1020.0" y="438.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-19</text>
+<text x="1020.0" y="454.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Conciliar pagos contraentrega</text>
+<ellipse cx="1020" cy="516.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1020.0" y="510.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-20</text>
+<text x="1020.0" y="526.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Consultar reportes gerenciales</text>
+<ellipse cx="1020" cy="588.0" rx="126.0" ry="27.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1020.0" y="582.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b91c1c">CU-21</text>
+<text x="1020.0" y="598.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#1f2937">Consultar la trazabilidad</text>
+<circle cx="110" cy="348.0" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="357.0" x2="110" y2="386.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="95" y1="366.0" x2="125" y2="366.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="386.0" x2="98" y2="404.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="386.0" x2="122" y2="404.0" stroke="#1f2937" stroke-width="1.6"/>
+<text x="110.0" y="420.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Usuario</text>
+<text x="110.0" y="435.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">registrado</text>
+<circle cx="110" cy="198.0" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="207.0" x2="110" y2="236.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="95" y1="216.0" x2="125" y2="216.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="236.0" x2="98" y2="254.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="236.0" x2="122" y2="254.0" stroke="#1f2937" stroke-width="1.6"/>
+<text x="110.0" y="270.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Administrador</text>
+<circle cx="110" cy="498.0" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="507.0" x2="110" y2="536.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="95" y1="516.0" x2="125" y2="516.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="536.0" x2="98" y2="554.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="536.0" x2="122" y2="554.0" stroke="#1f2937" stroke-width="1.6"/>
+<text x="110.0" y="570.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Almacenista</text>
+<circle cx="110" cy="648.0" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="657.0" x2="110" y2="686.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="95" y1="666.0" x2="125" y2="666.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="686.0" x2="98" y2="704.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="110" y1="686.0" x2="122" y2="704.0" stroke="#1f2937" stroke-width="1.6"/>
+<text x="110.0" y="720.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Jefe de</text>
+<text x="110.0" y="735.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Producción</text>
+<circle cx="1380" cy="436.0" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="445.0" x2="1380" y2="474.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1365" y1="454.0" x2="1395" y2="454.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="474.0" x2="1368" y2="492.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="474.0" x2="1392" y2="492.0" stroke="#1f2937" stroke-width="1.6"/>
+<text x="1380.0" y="508.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Personal de</text>
+<text x="1380.0" y="523.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Terminación</text>
+<circle cx="1380" cy="696.0" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="705.0" x2="1380" y2="734.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1365" y1="714.0" x2="1395" y2="714.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="734.0" x2="1368" y2="752.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="734.0" x2="1392" y2="752.0" stroke="#1f2937" stroke-width="1.6"/>
+<text x="1380.0" y="768.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Secretaria</text>
+<circle cx="1380" cy="826.0" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="835.0" x2="1380" y2="864.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1365" y1="844.0" x2="1395" y2="844.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="864.0" x2="1368" y2="882.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="864.0" x2="1392" y2="882.0" stroke="#1f2937" stroke-width="1.6"/>
+<text x="1380.0" y="898.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Vendedor</text>
+<circle cx="1380" cy="566.0" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="575.0" x2="1380" y2="604.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1365" y1="584.0" x2="1395" y2="584.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="604.0" x2="1368" y2="622.0" stroke="#1f2937" stroke-width="1.6"/>
+<line x1="1380" y1="604.0" x2="1392" y2="622.0" stroke="#1f2937" stroke-width="1.6"/>
+<text x="1380.0" y="638.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Gerente</text>
+<rect x="1308.0" y="307.0" width="144" height="58.0" rx="4" fill="#f3f4f6" stroke="#374151"/>
+<text x="1380.0" y="323.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#6b7280">«sistema externo»</text>
+<text x="1380.0" y="341.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Servicio de</text>
+<text x="1380.0" y="357.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">correo (Brevo)</text>
+<rect x="1308.0" y="957.0" width="144" height="58.0" rx="4" fill="#f3f4f6" stroke="#374151"/>
+<text x="1380.0" y="973.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#6b7280">«sistema externo»</text>
+<text x="1380.0" y="991.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">Track123</text>
+<text x="1380.0" y="1007.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#1f2937">(rastreo)</text>
+<text x="750.0" y="1039.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#6b7280">Líneas continuas: actor que usa el caso de uso (rol con el permiso que lo habilita). Líneas punteadas: sistema externo que participa. El Administrador tiene todos los permisos; solo se dibuja en su caso de uso propio.</text>
+</svg>

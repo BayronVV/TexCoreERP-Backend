@@ -40,6 +40,7 @@ nav:
       - API REST: api.md
       - Modelo de datos: modelo-de-datos.md
       - Diagrama de clases (análisis): diagrama-clases.md
+      - Diagramas UML (casos de uso, secuencia y despliegue): diagramas-uml.md
       - Método de costeo: metodo-costeo.md
       - Matriz de trazabilidad: matriz-trazabilidad.md
       - Convenciones de base de datos: convenciones-base-de-datos.md

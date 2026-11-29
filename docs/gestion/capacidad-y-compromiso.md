@@ -5,16 +5,28 @@
 «Cuatro integrantes» y «PO, Scrum Master y tres desarrolladores» describen al mismo equipo: los cuatro estudiantes desarrollan, uno de
 ellos además hace de Product Owner, y el Scrum Master es el asesor académico, que no desarrolla.
 
-| Integrante | Rol | Desarrolla | Horas disponibles por sprint (3 semanas) | Ausencias del Sprint 4 | Horas netas |
-|---|---|---|---|---|---|
-| Adrián Ortiz | Product Owner y desarrollador | Sí | _por diligenciar_ | _por diligenciar_ | _por diligenciar_ |
-| Bayron Vargas | Desarrollador (administra el tablero de Jira y los repositorios) | Sí | _por diligenciar_ | _por diligenciar_ | _por diligenciar_ |
-| Santiago Rozo | Desarrollador | Sí | _por diligenciar_ | _por diligenciar_ | _por diligenciar_ |
-| Carlos Beltrán | Desarrollador | Sí | _por diligenciar_ | _por diligenciar_ | _por diligenciar_ |
-| Nelson Beltrán | Scrum Master (asesor académico) | No | — | — | — |
+| Integrante | Rol | Desarrolla | Días con commits | PR revisados | Dailies (Read AI) | Horas estimadas del Sprint 4 |
+|---|---|---|---|---|---|---|
+| Adrián Ortiz | Product Owner y desarrollador | Sí | 6 (32 commits) | 19 PR de Bayron + 4 historias retroactivas | 4 de 4 | 37 |
+| Bayron Vargas | Desarrollador (administra el tablero de Jira y los repositorios) | Sí | 6 (22 commits) | 25 (15 del Sprint 4 y 10 del Sprint 3) | 4 de 4 | 38 |
+| Santiago Rozo | Desarrollador | Sí | 2 (3 commits como coautor) | — | 3 de 4 | 9 |
+| Carlos Beltrán | Desarrollador | Sí | 1 (1 commit como coautor) | — | 2 de 4 | 5 |
+| Nelson Beltrán | Scrum Master (asesor académico) | No | — | — | 4 de 4 | — |
+| **Equipo** | | | | | | **89** |
 
-Las horas las aporta cada integrante; no se deducen del código ni de Jira. Con ellas, la capacidad en horas es
-**horas netas × factor de enfoque (0,6 a 0,8)**, que descuenta reuniones, revisiones e imprevistos.
+!!! warning "Las horas son una estimación posterior, no un registro"
+    El equipo no llevó registro de horas durante el sprint. Las de esta tabla se estimaron al cierre con la actividad que sí quedó
+    registrada entre el 10/11 y el 30/11/2026:
+
+    - **Desarrollo:** 4 horas por cada día con commits en los dos repositorios, propios o como coautor (`Co-authored-by`).
+    - **Revisión:** media hora por PR revisado (aprobaciones y comentarios «Revisión posterior» en GitHub, y revisiones retroactivas).
+    - **Reuniones:** los minutos reales de los cuatro Dailies grabados en Read AI (10/11, 17/11, 18/11 y 24/11; 16 a 27 minutos cada uno).
+
+    No cuenta el trabajo que no deja rastro en GitHub, como la gestión de Jira del PO y del administrador del tablero, el estudio o las
+    pruebas manuales; por eso es un piso, no el total. Desde ahora cada integrante anota sus horas disponibles al planear el sprint.
+
+Con esas horas, la capacidad del Sprint 4 fue de **89 h × factor de enfoque (0,6 a 0,8) ≈ 53 a 71 horas productivas**, para 40 puntos
+entregados. Para un sprint futuro la fórmula es la misma, pero con las horas que cada integrante declare al planear.
 
 ## Velocidad medida (Jira)
 

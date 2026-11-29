@@ -194,6 +194,24 @@ class TraceTests(TestCase):
         self.assertEqual(found["tipo"], "relacion")
         self.assertTrue(all(o["tipo"] == "factura" for o in found["opciones"]))
 
+    def test_la_busqueda_no_revela_codigos_de_modulos_sin_permiso(self):
+        """Revisión posterior de TE-186: Terminación (solo calidad) no ve facturas, guías ni lotes de una orden o una relación."""
+        finisher = client_for(self.users["TERMINACION"])
+        dispatch = RelacionDespacho.objects.filter(guias__isnull=False).first()
+        guide = Guia.objects.filter(factura=self.paid, vigente=True).first()
+        for code in (dispatch.codigo, self.done.orden.codigo, self.paid.numero, guide.numero_guia, self.done.codigo):
+            with self.subTest(code=code):
+                found = finisher.get(reverse("trazabilidad-buscar"), {"codigo": code}).json()
+                self.assertEqual(found, {"tipo": None, "codigo": code})
+        inspection = Inspeccion.objects.get(lote=self.done)
+        self.assertEqual(finisher.get(reverse("trazabilidad-buscar"), {"codigo": inspection.codigo}).json()["tipo"], "lote")
+
+    def test_la_referencia_del_encabezado_exige_su_permiso(self):
+        data = client_for(self.users["TERMINACION"]).get(lot_url(self.done.codigo)).json()
+        self.assertEqual((data["referencia_codigo"], data["referencia_nombre"]), (None, None))
+        self.assertEqual(data["referencia"], NO_ACCESS)
+        self.assertEqual(self.manager.get(lot_url(self.done.codigo)).json()["referencia_codigo"], self.done.orden.referencia.codigo)
+
     def test_codigo_que_no_existe(self):
         self.assertEqual(self.search("NO-EXISTE-99"), {"tipo": None, "codigo": "NO-EXISTE-99"})
         self.assertEqual(self.search("  "), {"tipo": None, "codigo": ""})

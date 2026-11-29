@@ -43,6 +43,11 @@ AUDITED = {
     # Producto terminado
     ("terminado_ingresos", "POST"): ("producto_terminado.ingreso", "movimiento_terminado"),
     ("terminado_ajustes", "POST"): ("producto_terminado.ajuste", "movimiento_terminado"),
+    # Marras (HU 6.4): anulación de inspecciones, liquidación y reproceso
+    ("calidad_inspeccion_anular", "POST"): ("inspeccion.anular", "inspeccion"),
+    ("terminado_liquidacion_ingresos", "POST"): ("marras.liquidar", "ingreso_marra"),
+    ("terminado_reprocesos", "POST"): ("reproceso.crear", "reproceso"),
+    ("terminado_reproceso_cerrar", "POST"): ("reproceso.cerrar", "reproceso"),
     # Ventas: precios, facturas, cartera
     ("ventas_precio", "PUT"): ("precio.modificar", "referencia"),
     ("ventas_precio_aplicar_costo", "POST"): ("precio.aplicar_costo", "referencia"),

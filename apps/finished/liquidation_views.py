@@ -70,10 +70,8 @@ class PendienteLiquidacionSerializer(serializers.Serializer):
     variantes = serializers.SerializerMethodField()
 
     def get_variantes(self, obj) -> list[dict]:
-        from apps.references.models import Variante
-
-        return [{"id": v.id, "talla": v.talla, "color": v.color}
-                for v in Variante.objects.filter(referencia_id=obj.lote.orden.referencia_id).order_by("color", "id")]
+        variants = self.context.get("variantes", {}).get(obj.lote.orden.referencia_id, [])
+        return [{"id": v.id, "talla": v.talla, "color": v.color} for v in variants]
 
 
 class ExistenciaMarraSerializer(serializers.Serializer):
@@ -128,6 +126,12 @@ class CierreLineaSerializer(serializers.Serializer):
 class CierreReprocesoInputSerializer(serializers.Serializer):
     """Resultado del reproceso: reparadas por talla (vuelven a primera); el resto queda como marra definitiva."""
     lineas = CierreLineaSerializer(many=True)
+
+    def validate_lineas(self, value):
+        variants = [line["variante"] for line in value]
+        if len(variants) != len(set(variants)):
+            raise serializers.ValidationError("Una talla y color no puede repetirse en el cierre.")
+        return value
     costo_reproceso = serializers.IntegerField(min_value=0, required=False, allow_null=True, help_text="Gasto en pesos (opcional)")
     observaciones = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
 
@@ -193,7 +197,11 @@ class LiquidacionPendientesView(APIView):
 
     @extend_schema(summary="Marras por ingresar a liquidación", responses={200: PendienteLiquidacionSerializer(many=True)})
     def get(self, request):
-        return Response(PendienteLiquidacionSerializer(liquidation.pending_liquidations(), many=True).data)
+        from .services import variants_of
+
+        pending = list(liquidation.pending_liquidations())
+        variants = variants_of({row.lote.orden.referencia_id for row in pending})  # una sola consulta para todas
+        return Response(PendienteLiquidacionSerializer(pending, many=True, context={"variantes": variants}).data)
 
 
 @extend_schema(tags=["producto-terminado"])
@@ -221,7 +229,7 @@ class LiquidacionIngresoListCreateView(APIView):
 @extend_schema(tags=["producto-terminado"])
 class LiquidacionExistenciasView(APIView):
     """Existencias de liquidación por referencia, talla y color, con el precio de remate sugerido."""
-    required_permissions = {"GET": (catalog.FINISHED_VIEW, "ventas.ver")}
+    required_permissions = {"GET": (catalog.FINISHED_VIEW, "ventas.ver", catalog.REWORK_VIEW)}
 
     @extend_schema(summary="Existencias de marras", parameters=[OpenApiParameter("referencia", int, description="Id de la referencia")],
                    responses={200: ExistenciaMarraSerializer(many=True)})
@@ -256,8 +264,10 @@ class ReprocesablesView(APIView):
     @extend_schema(summary="Marras corregibles por reprocesar", responses={200: ReprocesableSerializer(many=True)})
     def get(self, request):
         rows = []
-        for entry in IngresoMarra.objects.select_related("inspeccion", "lote__orden__referencia").order_by("fecha", "id"):
-            available = liquidation.corregibles_available(entry.inspeccion)
+        entries = list(IngresoMarra.objects.select_related("inspeccion", "lote__orden__referencia").order_by("fecha", "id"))
+        available_by = liquidation.corregibles_available_many([entry.inspeccion_id for entry in entries])
+        for entry in entries:
+            available = available_by.get(entry.inspeccion_id, 0)
             if available > 0:
                 rows.append({
                     "inspeccion": entry.inspeccion_id, "codigo": entry.inspeccion.codigo, "lote_codigo": entry.lote.codigo,

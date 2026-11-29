@@ -50,46 +50,59 @@ def _grant(user, block):
 # ------------------------------------------------------------------------------------------------- búsqueda única
 
 
-def search(code):
-    """Resuelve un código exacto (sin distinguir mayúsculas) a lo que hay que mostrar.
+# Qué bloque de permisos debe tener el usuario para que la búsqueda revele cada tipo de código (TE-176, revisión de TE-186).
+SEARCH_BLOCKS = {"lote": "orden", "orden": "orden", "inspeccion": "calidad", "ingreso": "ingreso", "factura": "venta",
+                 "relacion": "envio", "guia": "envio"}
 
-    Devuelve `{"tipo": "lote"|"factura", "codigo": ...}` cuando lleva a una sola traza, `{"tipo": "orden"|"relacion",
-    "codigo", "opciones": [...]}` cuando hay que elegir, o `{"tipo": None}` si no existe. Solo hay consultas exactas.
+
+def search(user, code):
+    """Resuelve un código exacto a lo que hay que mostrar, **solo si el usuario puede consultar el módulo de ese código**.
+
+    Sin el permiso del módulo responde como si el código no existiera (`tipo: None`), para no revelar números de factura, guías, lotes ni
+    cantidades. Así un usuario con solo `calidad.ver` puede buscar una inspección, pero no una relación de despacho.
     """
     text = (code or "").strip()
     if not text:
         return {"tipo": None, "codigo": ""}
+    kind, result = _resolve(text)
+    if kind is None or not _grant(user, SEARCH_BLOCKS[kind]):
+        return {"tipo": None, "codigo": text}
+    return result
+
+
+def _resolve(text):
+    """`(tipo del código buscado, respuesta)` o `(None, None)` si no existe."""
 
     lot = Lote.objects.filter(codigo__iexact=text).values("codigo").first()
     if lot:
-        return {"tipo": "lote", "codigo": lot["codigo"]}
+        return "lote", {"tipo": "lote", "codigo": lot["codigo"]}
     order = OrdenProduccion.objects.filter(codigo__iexact=text).first()
     if order:
         lots = list(order.lotes.order_by("numero").values("codigo", "cantidad"))
         if len(lots) == 1:
-            return {"tipo": "lote", "codigo": lots[0]["codigo"]}
-        return {"tipo": "orden", "codigo": order.codigo, "opciones": [
+            return "orden", {"tipo": "lote", "codigo": lots[0]["codigo"]}
+        return "orden", {"tipo": "orden", "codigo": order.codigo, "opciones": [
             {"tipo": "lote", "codigo": row["codigo"], "detalle": f"{row['cantidad']} prendas"} for row in lots
         ]}
     invoice = FacturaVenta.objects.filter(numero__iexact=text).values("numero").first()
     if invoice:
-        return {"tipo": "factura", "codigo": invoice["numero"]}
+        return "factura", {"tipo": "factura", "codigo": invoice["numero"]}
     inspection = Inspeccion.objects.filter(codigo__iexact=text).values("lote__codigo").first()
     if inspection:
-        return {"tipo": "lote", "codigo": inspection["lote__codigo"]}
+        return "inspeccion", {"tipo": "lote", "codigo": inspection["lote__codigo"]}
     entry = IngresoTerminado.objects.filter(codigo__iexact=text).values("lote__codigo").first()
     if entry:
-        return {"tipo": "lote", "codigo": entry["lote__codigo"]}
+        return "ingreso", {"tipo": "lote", "codigo": entry["lote__codigo"]}
     dispatch = RelacionDespacho.objects.filter(codigo__iexact=text).first()
     if dispatch:
         rows = Guia.objects.filter(relacion=dispatch).order_by("id").values("factura__numero", "numero_guia")
-        return {"tipo": "relacion", "codigo": dispatch.codigo, "opciones": [
+        return "relacion", {"tipo": "relacion", "codigo": dispatch.codigo, "opciones": [
             {"tipo": "factura", "codigo": row["factura__numero"], "detalle": f"Guía {row['numero_guia']}"} for row in rows
         ]}
     guide = Guia.objects.filter(numero_guia__iexact=text).order_by("-vigente", "-id").values("factura__numero").first()
     if guide:
-        return {"tipo": "factura", "codigo": guide["factura__numero"]}
-    return {"tipo": None, "codigo": text}
+        return "guia", {"tipo": "factura", "codigo": guide["factura__numero"]}
+    return None, None
 
 
 # ---------------------------------------------------------------------------------------------------------- lote
@@ -109,8 +122,8 @@ def lot_trace(user, code):
     data = {
         "tipo": "lote",
         "codigo": lot.codigo,
-        "referencia_codigo": reference.codigo,
-        "referencia_nombre": reference.nombre,
+        "referencia_codigo": reference.codigo if _grant(user, "referencia") else None,
+        "referencia_nombre": reference.nombre if _grant(user, "referencia") else None,
         "referencia": _reference_block(user, reference),
         "orden": NO_ACCESS,
         "materiales": NO_ACCESS,

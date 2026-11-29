@@ -9,7 +9,9 @@ es siempre la documentación interactiva, que se genera desde el código:
 | ReDoc (lectura) | `/api/redoc/` |
 | Esquema OpenAPI (YAML) | `/api/schema/` |
 
-En local: <http://localhost:8000/api/docs/>. Esas rutas solo existen en desarrollo (`DJANGO_DEBUG=true`): en producción están apagadas por defecto y se encienden con `API_DOCS_ENABLED=true`.
+En local: <http://localhost:8000/api/docs/>. En producción: <https://texcore-api.onrender.com/api/docs/> (también `/api/redoc/` y
+`/api/schema/`), publicadas con `API_DOCS_ENABLED=true` en Render. Por defecto esas rutas solo existen en desarrollo
+(`DJANGO_DEBUG=true`); describen la API pero no exponen datos, porque cada ruta sigue exigiendo su permiso.
 
 ## Autenticación
 

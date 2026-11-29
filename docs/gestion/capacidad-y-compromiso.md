@@ -23,7 +23,7 @@ Las horas las aporta cada integrante; no se deducen del código ni de Jira. Con 
 | 1 | 14/09 – 05/10 | 35 | 35 | Incluye TE-167 (despliegues en Jira) y TE-168 (error) |
 | 2 | 05/10 – 26/10 | 43 | 37 | TE-57 y TE-58 (6 puntos) pasaron al Sprint 3 |
 | 3 | 20/10 – 10/11 | 14 → 35 | 35 | +21 puntos el día de inicio ([acta](acta-cambio-alcance-sprint-3.md)) |
-| 4 | 10/11 – 01/12 | 40 | 32 + TE-184 (8) en curso | Ver abajo |
+| 4 | 10/11 – 01/12 | 40 | 40 | Historias de producto (32) y TE-184 (8) con sus subtareas; ver abajo |
 
 **Velocidad media de los Sprints 1 a 3: 35,7 puntos.**
 
@@ -37,8 +37,9 @@ Las horas las aporta cada integrante; no se deducen del código ni de Jira. Con 
   - P0: TE-172, TE-170, TE-173, TE-180 y el cierre de la DoD;
   - P1: TE-176 y TE-175;
   - P2: TE-174, TE-177 y TE-178.
-- **Resultado:** las historias de producto (32 puntos) quedaron integradas y desplegadas en `main`. De TE-184 quedan TE-186 y TE-189 (la
-  gestión de este cierre).
+- **Resultado:** se entregaron los 40 puntos. Las historias de producto (32 puntos) y TE-184 (8 puntos, con TE-183, TE-185, TE-186,
+  TE-188 y TE-189) quedaron integradas y desplegadas en `main`; el cierre de la DoD exigió una ronda de revisión posterior y de
+  correcciones (PR #91 a #94 del backend y #82 a #84 del frontend), que es justo la reserva que recomienda la regla de abajo.
 
 ### Fechas reales frente a «Listo» en Jira
 

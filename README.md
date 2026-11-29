@@ -28,17 +28,23 @@ backend/
 └── .env.example       # Plantilla de variables de entorno (sin secretos)
 ```
 
-Son 9 apps con modelos (61 tablas) más `reports`, que solo lee dos vistas SQL materializadas. Los módulos nuevos
+Son 9 apps con modelos (63 tablas) más `reports`, que solo lee dos vistas SQL materializadas. Los módulos nuevos
 se agregan como `apps/<modulo>/` y se registran en `INSTALLED_APPS`.
 
-**Estado: Sprint 4 en cierre** (Sprints 1–3 cerrados + entregas Sprint 4: compras `TE-178`, inventario/lavandería `TE-170`/`TE-171`/`TE-172`, seguridad/observabilidad/CI `TE-175`/`TE-179`/`TE-180`/`TE-181`, costo de fábrica `TE-174`, cartera-guías `TE-173`, reportes/filtros `TE-177`, sustentación `TE-187` y documentación `TE-182`).
-Cifras: 1087 pruebas del backend, 267 del frontend, 123 rutas y 166 operaciones en OpenAPI.
+**Estado: proyecto cerrado con el Sprint 4.** Sprints 1–4 cerrados, con las 20 historias de los Sprints 3 y 4 con la Definición de Hecho
+completa ([registro de aceptación](docs/gestion/registro-de-aceptacion.md)). Entregas del Sprint 4: compras `TE-178`,
+inventario/lavandería `TE-170`/`TE-171`/`TE-172`, seguridad/observabilidad/CI `TE-175`/`TE-179`/`TE-180`/`TE-181`, costo de fábrica
+`TE-174`, cartera-guías `TE-173`, reportes/filtros `TE-177`, marras (liquidación y reproceso) `TE-169`, trazabilidad `TE-176`,
+deuda técnica `TE-184` (reinicio de la demo `TE-183`, ambientes separados `TE-185`, BPMN/MER verificables y libros inmutables
+`TE-188`), gestión del proyecto `TE-186`/`TE-189`, sustentación `TE-187` y documentación `TE-182`.
+Cifras: 1158 pruebas del backend, 278 del frontend, 134 rutas y 179 operaciones en OpenAPI.
 En producción: API <https://texcore-api.onrender.com> y sistema <https://texcore-web.onrender.com>; los datos de esos servidores son simulados.
 
 ## Documentación
 
 - **API interactiva (Swagger):** con el servidor en marcha, <http://localhost:8000/api/docs/> (también `/api/redoc/` y `/api/schema/`).
-  Se genera desde el código con drf-spectacular; solo está publicada en desarrollo y en producción se enciende con `API_DOCS_ENABLED=true`.
+  Se genera desde el código con drf-spectacular. En producción está publicada en <https://texcore-api.onrender.com/api/docs/>
+  (`API_DOCS_ENABLED=true` en Render); solo describe la API: cada ruta sigue exigiendo sesión y permiso.
 - **Sitio publicado:** <https://bayronvv.github.io/TexCoreERP-Backend/> (se actualiza solo al fusionar cambios de `docs/` en `main`).
 - **Manuales y arquitectura:** `pip install -r requirements-dev.txt` y luego `mkdocs serve`
   (usa `mkdocs serve -a 127.0.0.1:8001` si el backend ya ocupa el puerto 8000).

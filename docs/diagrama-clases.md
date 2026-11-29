@@ -216,10 +216,22 @@ classDiagram
     class ReportsPage {
         <<boundary>>
     }
+    class LiquidationReworkPages {
+        <<boundary>>
+    }
 
     class QualityService {
         <<control>>
         +registerInspection()
+        +valueInspection()
+        +annulInspection()
+    }
+    class MarrasLiquidationService {
+        <<control>>
+        +registerMarrasEntry()
+        +createRework()
+        +closeRework()
+        +lockMarraStock()
     }
     class FinishedStockService {
         <<control>>
@@ -256,6 +268,24 @@ classDiagram
         <<entity>>
         +cantidad
     }
+    class StockMarra {
+        <<entity>>
+        +cantidad
+    }
+    class OrdenReproceso {
+        <<entity>>
+        +codigo
+        +estado
+        +enviadas
+        +reparadas
+    }
+    class MovimientoMarra {
+        <<entity>>
+        +tipo
+        +cantidad
+        +saldo_antes
+        +saldo_despues
+    }
     class MovimientoTerminado {
         <<entity>>
         +tipo
@@ -287,8 +317,15 @@ classDiagram
     SaleCarteraPages --> SalesInvoicingService
     GuidesDispatchPages --> ShippingTrackingService
     ReportsPage --> ReportsAnalyticsService
+    LiquidationReworkPages --> MarrasLiquidationService
 
     QualityService --> Inspeccion
+    MarrasLiquidationService --> Inspeccion
+    MarrasLiquidationService --> StockMarra
+    MarrasLiquidationService --> MovimientoMarra
+    MarrasLiquidationService --> OrdenReproceso
+    MarrasLiquidationService --> FinishedStockService
+    SalesInvoicingService --> MarrasLiquidationService
     FinishedStockService --> StockTerminado
     FinishedStockService --> MovimientoTerminado
     SalesInvoicingService --> FacturaVenta
@@ -312,8 +349,8 @@ classDiagram
 | **Referencias (`references`)** | `ReferencesPage.jsx`, `FichaModal.jsx` | `ReferenciaListCreateView`, `FichaTecnicaView`, `fichas.py` | `Referencia`, `Variante`, `ReferenciaImagen`, `FichaTecnica`, `FichaTecnicaLinea` |
 | **Producción (`production`)** | `OrdersPage.jsx`, `MonitorPage.jsx`, `ResourcesPage.jsx`, `OrderSettlementPage.jsx` | `OrdenProduccionListCreateView`, `LoteAccionView`, `OrdenProduccionCostosView`, `tracking.py`, `costing.py`, `monitor.py`, `resources.py` | `OrdenProduccion`, `Lote`, `LoteTalla`, `EtapaLote`, `EventoEtapa`, `Operario`, `Maquina`, `AsignacionEtapa`, `TarifaManoObra` |
 | **Lavandería (`production`)** | `LaundryRemissionPage.jsx`, `LaundryReceptionPage.jsx` | `RemisionLavanderiaListCreateView`, `RecepcionLavanderiaListCreateView`, `remisiones_services.py`, `recepcion_services.py` | `RecetaLavado`, `RemisionLavanderia`, `RemisionLote`, `RecepcionLavanderia`, `RecepcionLote` |
-| **Calidad (`quality`)** | `DefectsPage.jsx`, `InspectionsPage.jsx` | `DefectoListCreateView`, `InspeccionListCreateView`, `quality.services` | `TipoDefecto`, `Inspeccion`, `MarraDetalle` |
-| **Producto Terminado (`finished`)** | `EntryPage.jsx`, `StockPage.jsx`, `AdjustmentPage.jsx`, `MovementsPage.jsx` | `IngresoListCreateView`, `AjusteListCreateView`, `finished.services`, `adjustments.py` | `IngresoTerminado`, `IngresoLinea`, `StockTerminado`, `MovimientoTerminado`, `AjusteTerminado`, `AjusteLinea` |
+| **Calidad (`quality`)** | `DefectsPage.jsx`, `InspectionsPage.jsx` | `DefectoListCreateView`, `InspeccionListCreateView`, `InspeccionAnularView`, `quality.services`, `valuation.py` | `TipoDefecto`, `Inspeccion`, `MarraDetalle` |
+| **Producto Terminado (`finished`)** | `EntryPage.jsx`, `StockPage.jsx`, `AdjustmentPage.jsx`, `MovementsPage.jsx`, `LiquidationPage.jsx`, `Production/ReworkPage.jsx` | `IngresoListCreateView`, `AjusteListCreateView`, `LiquidacionIngresoListCreateView`, `ReprocesoListCreateView`, `ReprocesoCerrarView`, `finished.services`, `adjustments.py`, `liquidation.py` | `IngresoTerminado`, `IngresoLinea`, `StockTerminado`, `MovimientoTerminado`, `AjusteTerminado`, `AjusteLinea`, `StockMarra`, `IngresoMarra`, `OrdenReproceso`, `ReprocesoLinea`, `MovimientoMarra` |
 | **Ventas y Cartera (`sales`)** | `SalesPanel.jsx`, `SalePage.jsx`, `InvoicesPage.jsx`, `CarteraPage.jsx`, `PricesPage.jsx`, `ClientsPage.jsx` | `FacturaListCreateView`, `FacturaConciliarView`, `PrecioAplicarCostoView`, `sales.invoicing`, `sales.pricing` | `Cliente`, `PrecioReferencia`, `HistorialPrecioReferencia`, `FacturaVenta`, `DetalleVenta`, `SaldoFinanciero`, `MovimientoCartera` |
 | **Envíos (`shipping`)** | `ShippingPanel.jsx`, `GuidesPage.jsx`, `PendingPage.jsx`, `DispatchPage.jsx` | `GuiaRastrearView`, `RelacionListCreateView`, `shipping.services`, `tracking.py`, `track123.py` | `RelacionDespacho`, `Guia`, `EventoGuia` |
-| **Reportes (`reports`)** | `ReportsPage.jsx` | `ReporteGerencialView`, `ReporteRefrescarVistasView`, `reports.services` | `VistaProduccionOrden`, `VistaVentasReferencia` *(vistas SQL `managed = False`)* |
+| **Reportes y trazabilidad (`reports`)** | `ReportsPage.jsx`, `Traceability/TracePage.jsx` | `ReporteGerencialView`, `ReporteRefrescarVistasView`, `TrazabilidadBuscarView`, `TrazabilidadLoteView`, `TrazabilidadFacturaView`, `reports.services`, `trazabilidad.py` | `VistaProduccionOrden`, `VistaVentasReferencia` *(vistas SQL `managed = False`)* |

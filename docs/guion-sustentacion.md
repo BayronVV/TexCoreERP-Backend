@@ -76,7 +76,7 @@ python manage.py test apps.shipping.test_rastreo -v 2
 
 ## Escenario 6 · Permisos en el 100 % de las rutas de la API (RNF01)
 
-**Qué demuestra:** inspección dinámica de las `123` rutas de `/api/`: solo las `8` rutas públicas esperadas admiten anónimos (`AllowAny`/`()`), `/api/auth/me/` exige sesión, y el **100 % de las rutas restantes** en cada método HTTP implementado responde `401` sin token y `403` con un usuario autenticado sin permisos.
+**Qué demuestra:** inspección dinámica de las `134` rutas de `/api/`: solo las `8` rutas públicas esperadas admiten anónimos (`AllowAny`/`()`), `/api/auth/me/` exige sesión, y el **100 % de las rutas restantes** en cada método HTTP implementado responde `401` sin token y `403` con un usuario autenticado sin permisos.
 
 ```bash
 python manage.py test apps.core.test_permisos_rutas -v 2
@@ -92,7 +92,38 @@ python manage.py test apps.core.test_permisos_rutas -v 2
 cd ../frontend && npm test -- src/uiErrorHandling.test.js
 ```
 
-## Escenario 8 · Modelos verificables: BPMN, MER y libros inmutables (TE-188)
+## Escenario 8 · Marras: valoración, liquidación, reproceso y remate (TE-169)
+
+**Qué demuestra:** la inspección queda valorada al costo de fábrica (las aptas absorben el costo del lote y la marra va a remate),
+sin inventar valores cuando el costo está incompleto; una inspección mal digitada se anula con motivo solo si nada la consumió; las
+marras entran a liquidación por talla una sola vez; las corregibles tienen **un** intento de reproceso y las reparadas vuelven a
+primera; la venta de remate sale de liquidación sin piso de costo y su anulación la devuelve; y todo cuadra con el libro de marras.
+
+```bash
+python manage.py test apps.finished.test_marras -v 2
+cd ../frontend && npm test -- src/components/Finished/marras.test.js
+```
+
+En la aplicación: **Control de Calidad → Inspecciones** (valoración y anulación), **Producto Terminado → Liquidación** (marras por
+ingresar y existencias a precio de remate), **Producción → Reprocesos** (envío y cierre) y **Ventas → Nueva venta** (sección de marras).
+
+---
+
+## Escenario 9 · Trazabilidad de un lote y de una factura (TE-176)
+
+**Qué demuestra:** desde un solo código (lote, orden, inspección, ingreso, factura, relación o guía) se reconstruye la historia
+completa de solo lectura, con cada paso cuadrando con el siguiente; cada bloque se muestra solo con su permiso de consulta y la
+búsqueda no revela códigos de módulos sin permiso; y el número de consultas no crece con las filas.
+
+```bash
+python manage.py test apps.reports.test_trazabilidad -v 2
+```
+
+En la aplicación: **Trazabilidad** (buscar, por ejemplo, el código de un lote de la demostración o el número de una factura).
+
+---
+
+## Escenario 10 · Modelos verificables: BPMN, MER y libros inmutables (TE-188)
 
 **Qué demuestra:** el BPMN publicado tiene cada tarea automatizada enlazada a su caso de uso, su endpoint y su prueba, con compuertas condicionadas y excepciones; el MER coincide con el esquema real de PostgreSQL; y los libros de movimientos no se pueden editar ni borrar (ni siquiera con SQL directo).
 

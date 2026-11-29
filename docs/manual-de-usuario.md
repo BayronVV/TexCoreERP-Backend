@@ -418,10 +418,10 @@ llegaron dañadas de lavandería ya se descontaron en la recepción de lavander�
 **Inspecciones registradas** (con su código `INS-0001`, fecha, aptas, marras, porcentaje de marras e inspector); **Ver** abre el desglose por defecto. Si dos
 personas intentan inspeccionar el mismo lote a la vez, solo se guarda la primera y la otra recibe el aviso de que el lote ya fue inspeccionado.
 
-!!! warning "Qué todavía no hace"
+!!! note "Qué pasa después y qué no hace"
+    - **Después de inspeccionar:** las marras van a *Producto Terminado → Liquidación de marras* y las corregibles se pueden reparar una
+      vez desde *Producción → Reproceso de marras* (HU 6.4).
     - **Corrección:** una inspección no se edita; si se digitó mal, se anula con motivo y se registra de nuevo (ver «Si la inspección se digitó mal»).
-    - **Reproceso y valor de las marras:** ya existen (HU 6.4): las marras van a *Producto Terminado → Liquidación de marras* y las corregibles
-      se pueden reparar una vez desde *Producción → Reproceso de marras*.
     - **Muestreo:** se clasifica el lote completo, no una muestra.
 
 ### Si la inspección se digitó mal
@@ -523,7 +523,7 @@ los últimos 7 días; pulsa **Ver existencias →** para abrir la matriz.
     - **Reservas y costos:** no se reserva producto para pedidos ni se calcula su valor.
     - **Ingreso parcial:** se ingresan todas las aptas de la inspección de una vez.
     - **Correo:** no se envía una notificación por correo del nuevo stock.
-    - **Marras:** siguen sin inventario propio.
+    - **Marras:** no entran a estas existencias; tienen su propio inventario en *Producto Terminado → Liquidación de marras* (HU 6.4).
 
 ## 9. Gerente: consulta y aprobación
 

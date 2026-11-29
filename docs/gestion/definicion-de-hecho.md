@@ -27,7 +27,8 @@ criterio falta. Con `--check` el comando falla si alguna historia no cumple la D
 ## Cómo se garantiza
 
 - **Plantilla de PR** (`.github/pull_request_template.md` en los dos repositorios): cada PR trae la lista de la DoD para marcar.
-- **Protección de ramas** en `main` y `pruebas` de los dos repositorios. La activa el dueño de los repositorios y exige:
+- **Protección de ramas** en `main` y `pruebas` de los dos repositorios: regla «DoD main y pruebas», activa desde el 28/11/2026
+  (la configuró el dueño de los repositorios). Exige:
     - PR obligatorio, sin push directo;
     - al menos una aprobación, que se descarta si llegan cambios nuevos;
     - CI en verde;

@@ -28,7 +28,7 @@ flowchart LR
 
 - Django es **MVT** (Model, View, Template): su *View* hace de controlador. Aquí la plantilla la sustituye
   una SPA de React que es un proyecto aparte, así que MVC solo describe una parte del sistema.
-- Cada capa se cambia y se prueba sin tocar las demás: las pruebas del backend (1087) y las funciones puras del frontend (267) no dependen de la interfaz.
+- Cada capa se cambia y se prueba sin tocar las demás: las pruebas del backend (1158) y las funciones puras del frontend (278) no dependen de la interfaz.
 - Permite repartir el trabajo (frontend y backend) y cumple el requisito de arquitectura modular (RNF09):
   `users`, `inventory`, `references`, `production`, `purchasing`, `quality`, `finished`, `sales`, `shipping`, `reports` y `core` son módulos independientes y los siguientes se añaden igual.
 

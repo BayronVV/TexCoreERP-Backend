@@ -75,7 +75,9 @@ class RegistroDodTests(SimpleTestCase):
         main = pr(2, "main", "pruebas", "TE-1: algo")
         pending = self.evaluate(STORY, [first, main])
         self.assertIn("revisión", pending["faltante"])
-        fix = pr(5, "pruebas", "TE-1-fix", "TE-1: correcciones", author="AdrianOrtizUFPS", approvals=["BayronVV"])
+        earlier = pr(3, "pruebas", "TE-1-front", "TE-1: frontend", author="AdrianOrtizUFPS", approvals=["BayronVV"])
+        self.assertIn("revisión", self.evaluate(STORY, [first, main, earlier])["faltante"])  # aprobado antes del comentario: no corrige
+        fix = pr(19, "pruebas", "TE-1-fix", "TE-1: correcciones", author="AdrianOrtizUFPS", approvals=["BayronVV"])
         done = self.evaluate(STORY, [first, main, fix])
         self.assertTrue(done["completa"], done["faltante"])
         self.assertIn("corregidas", done["revision"])

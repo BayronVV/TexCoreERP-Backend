@@ -86,9 +86,11 @@ def evaluate(story, prs_by_repo, dirs):
                 by_json = review_ok and json_login and json_login != pr["author"]["login"]
                 if pr["aprobado_por"] or by_comment or by_json:
                     reviewers.update(pr["aprobado_por"] or by_comment or {f"{review['revisor']} ({review.get('fecha') or 's. f.'})"})
-                    approved_dates.append(pr.get("mergedAt") or "")
+                    approved_dates.append((pr.get("mergedAt") or "")[:10])
                 elif any(result.startswith("OBSERVACI") for _login, _day, result in pr["revision_posterior"]):
-                    observed.append((label, pr.get("mergedAt") or ""))
+                    # la corrección es un PR fusionado después del comentario con las observaciones
+                    noted = max(day for _login, day, result in pr["revision_posterior"] if result.startswith("OBSERVACI"))
+                    observed.append((label, noted))
                 else:
                     unreviewed.append(label)
             elif pr["baseRefName"] == "main":
@@ -96,7 +98,7 @@ def evaluate(story, prs_by_repo, dirs):
     commits = story.get("commits") or {}
     merged_without_pr = bool(commits) and all(in_main(dirs[repo], sha) for repo, shas in commits.items() for sha in shas)
     # Un PR con observaciones queda cerrado cuando un PR posterior de la misma historia (su corrección) quedó aprobado.
-    corrected = [label for label, merged in observed if any(day > merged for day in approved_dates)]
+    corrected = [label for label, noted in observed if any(day >= noted for day in approved_dates)]
     unreviewed += [f"{label} (observaciones sin corregir)" for label, _merged in observed if label not in corrected]
     reviewed = (bool(own) and not unreviewed) or (not own and review_ok)
     integrated = bool(main) or merged_without_pr

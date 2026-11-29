@@ -54,5 +54,5 @@ Los hallazgos que aparezcan se corrigen en un PR nuevo con la clave de la histor
 
 | PR | Historia | Observaciones | Corrección |
 |---|---|---|---|
-| Backend #89 | TE-169 | Producción recibía 403 al consultar la liquidación para reprocesar; 4 operaciones nuevas sin auditoría; el cierre sobrescribía tallas repetidas; consultas por fila en pendientes y reprocesables | Rama  (además corrige la lista de marras por ingresar, que salía vacía) |
-| Backend #85 | TE-176 | La búsqueda revelaba códigos de módulos sin permiso; el encabezado del lote mostraba la referencia sin  | Misma rama, con su prueba de cada caso |
+| Backend #89 | TE-169 | Producción recibía 403 al consultar la liquidación para reprocesar; 4 operaciones nuevas sin auditoría; el cierre sobrescribía tallas repetidas; consultas por fila en pendientes y reprocesables | Rama `TE-169-TE-176-observaciones` (además corrige la lista de marras por ingresar, que salía vacía) |
+| Backend #85 | TE-176 | La búsqueda revelaba códigos de módulos sin permiso; el encabezado del lote mostraba la referencia sin `referencias.ver` | Misma rama, con su prueba de cada caso |

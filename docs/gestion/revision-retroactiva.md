@@ -35,17 +35,19 @@ quien abrió el PR:
 | Autor de los PR | Historias | Revisor |
 |---|---|---|
 | Bayron Vargas | TE-170, TE-171, TE-172, TE-174, TE-177, TE-178 | Adrián Ortiz |
-| Adrián Ortiz | TE-59, TE-60, TE-61, TE-62, TE-63, TE-169, TE-175, TE-176 | Bayron Vargas (o Santiago Rozo o Carlos Beltrán) |
-| Ambos | TE-173, TE-184 | Santiago Rozo |
+| Adrián Ortiz | TE-59, TE-60, TE-61, TE-62, TE-63, TE-169, TE-175, TE-176 | Bayron Vargas (un comentario «Revisión posterior» en cada PR) |
+| Ambos | TE-173, TE-184 | Cada uno revisa los PR del otro |
+
+Todas quedaron revisadas el 28/11/2026; el detalle por PR está en el [registro de aceptación](registro-de-aceptacion.md).
 
 ## Resultado
 
 | Historia | Revisor | Fecha | Resultado | Hallazgos y PR de corrección |
 |---|---|---|---|---|
-| TE-57 | Adrián Ortiz | | Pendiente | |
-| TE-58 | Adrián Ortiz | | Pendiente | |
-| TE-64 | Adrián Ortiz | | Pendiente | |
-| TE-65 | Adrián Ortiz | | Pendiente | |
+| TE-57 | Adrián Ortiz | 28/11/2026 | APROBADA | Ninguno |
+| TE-58 | Adrián Ortiz | 28/11/2026 | APROBADA | Ninguno |
+| TE-64 | Adrián Ortiz | 28/11/2026 | APROBADA | Ninguno |
+| TE-65 | Adrián Ortiz | 28/11/2026 | APROBADA | Ninguno |
 
 Los hallazgos que aparezcan se corrigen en un PR nuevo con la clave de la historia. El registro de aceptación da por revisado un PR con
 «OBSERVACIONES» cuando un PR posterior de la misma historia (su corrección) queda aprobado por alguien distinto del autor.
@@ -54,5 +56,5 @@ Los hallazgos que aparezcan se corrigen en un PR nuevo con la clave de la histor
 
 | PR | Historia | Observaciones | Corrección |
 |---|---|---|---|
-| Backend #89 | TE-169 | Producción recibía 403 al consultar la liquidación para reprocesar; 4 operaciones nuevas sin auditoría; el cierre sobrescribía tallas repetidas; consultas por fila en pendientes y reprocesables | Rama `TE-169-TE-176-observaciones` (además corrige la lista de marras por ingresar, que salía vacía) |
-| Backend #85 | TE-176 | La búsqueda revelaba códigos de módulos sin permiso; el encabezado del lote mostraba la referencia sin `referencias.ver` | Misma rama, con su prueba de cada caso |
+| Backend #89 | TE-169 | Producción recibía 403 al consultar la liquidación para reprocesar; 4 operaciones nuevas sin auditoría; el cierre sobrescribía tallas repetidas; consultas por fila en pendientes y reprocesables | Backend #91 y frontend #82, aprobados por Bayron y en `main` desde el 28/11/2026 (#94 y #84); además corrige la lista de marras por ingresar, que salía vacía |
+| Backend #85 | TE-176 | La búsqueda revelaba códigos de módulos sin permiso; el encabezado del lote mostraba la referencia sin `referencias.ver` | Mismos PR (#91 y #82), con una prueba para cada caso |

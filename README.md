@@ -28,7 +28,7 @@ backend/
 └── .env.example       # Plantilla de variables de entorno (sin secretos)
 ```
 
-Son 9 apps con modelos (63 tablas) más `reports`, que solo lee dos vistas SQL materializadas. Los módulos nuevos
+Son 9 apps con modelos (61 tablas) más `reports`, que solo lee dos vistas SQL materializadas. Los módulos nuevos
 se agregan como `apps/<modulo>/` y se registran en `INSTALLED_APPS`.
 
 **Estado: proyecto cerrado con el Sprint 4.** Sprints 1–4 cerrados, con las 20 historias de los Sprints 3 y 4 con la Definición de Hecho
@@ -37,7 +37,7 @@ inventario/lavandería `TE-170`/`TE-171`/`TE-172`, seguridad/observabilidad/CI `
 `TE-174`, cartera-guías `TE-173`, reportes/filtros `TE-177`, marras (liquidación y reproceso) `TE-169`, trazabilidad `TE-176`,
 deuda técnica `TE-184` (reinicio de la demo `TE-183`, ambientes separados `TE-185`, BPMN/MER verificables y libros inmutables
 `TE-188`), gestión del proyecto `TE-186`/`TE-189`, sustentación `TE-187` y documentación `TE-182`.
-Cifras: 1158 pruebas del backend, 278 del frontend, 134 rutas y 179 operaciones en OpenAPI.
+Cifras: 1158 pruebas del backend, 278 del frontend, 134 rutas, 179 operaciones en OpenAPI y 61 tablas.
 En producción: API <https://texcore-api.onrender.com> y sistema <https://texcore-web.onrender.com>; los datos de esos servidores son simulados.
 
 ## Documentación
@@ -213,7 +213,7 @@ limitaciones en [`docs/despliegue-render.md`](docs/despliegue-render.md).
 
 ```powershell
 python manage.py check
-python manage.py test        # 1087 pruebas; usa SQLite temporal, nunca la base en la nube
+python manage.py test        # 1158 pruebas; usa SQLite temporal, nunca la base en la nube
 python manage.py test apps.production   # solo un módulo
 python manage.py spectacular --validate --fail-on-warn --file schema.yml   # valida el esquema OpenAPI (borra después schema.yml)
 ```

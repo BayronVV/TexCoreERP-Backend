@@ -25,6 +25,18 @@ ellos además hace de Product Owner, y el Scrum Master es el asesor académico, 
     No cuenta el trabajo que no deja rastro en GitHub, como la gestión de Jira del PO y del administrador del tablero, el estudio o las
     pruebas manuales; por eso es un piso, no el total. Desde ahora cada integrante anota sus horas disponibles al planear el sprint.
 
+### Asistencia a los Dailies del proyecto
+
+En todo el proyecto hubo **14 Dailies grabados en Read AI** (del 16/09 al 24/11/2026; 4 de ellos en el Sprint 4):
+
+| Integrante | Dailies a los que asistió |
+|---|---|
+| Adrián Ortiz | 13 de 14 |
+| Bayron Vargas | 14 de 14 |
+| Santiago Rozo | 9 de 14 |
+| Carlos Beltrán | 8 de 14 |
+| Nelson Beltrán (SM) | 13 de 14 |
+
 Con esas horas, la capacidad del Sprint 4 fue de **89 h × factor de enfoque (0,6 a 0,8) ≈ 53 a 71 horas productivas**, para 40 puntos
 entregados. Para un sprint futuro la fórmula es la misma, pero con las horas que cada integrante declare al planear.
 

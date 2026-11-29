@@ -17,6 +17,7 @@ def pr(number, base, head, title, approvals=(), author="BayronVV", comments=()):
     data = {"number": number, "baseRefName": base, "headRefName": head, "claves": keys, "aprobado_por": list(approvals),
             "author": {"login": author}, "comments": list(comments)}
     data["revision_posterior"] = registro.review_comments(data)
+    data["mergedAt"] = f"2026-11-{10 + number:02d}T12:00:00Z"
     return data
 
 
@@ -66,3 +67,15 @@ class RegistroDodTests(SimpleTestCase):
         for story in stories:
             self.assertIn(f"| `{story['clave']}` |", page)
             self.assertNotEqual(story["revision"]["revisor"], "", story["clave"])
+
+    def test_las_observaciones_se_cierran_con_un_pr_de_correccion_aprobado(self):
+        observed = {"author": {"login": "BayronVV"}, "createdAt": "2026-11-29T10:00:00Z",
+                    "body": "Revisión posterior (TE-186)" + chr(10) + "Resultado: OBSERVACIONES"}
+        first = pr(1, "pruebas", "TE-1", "TE-1: algo", author="AdrianOrtizUFPS", comments=[observed])
+        main = pr(2, "main", "pruebas", "TE-1: algo")
+        pending = self.evaluate(STORY, [first, main])
+        self.assertIn("revisión", pending["faltante"])
+        fix = pr(5, "pruebas", "TE-1-fix", "TE-1: correcciones", author="AdrianOrtizUFPS", approvals=["BayronVV"])
+        done = self.evaluate(STORY, [first, main, fix])
+        self.assertTrue(done["completa"], done["faltante"])
+        self.assertIn("corregidas", done["revision"])

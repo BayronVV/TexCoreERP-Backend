@@ -47,4 +47,12 @@ quien abrió el PR:
 | TE-64 | Adrián Ortiz | | Pendiente | |
 | TE-65 | Adrián Ortiz | | Pendiente | |
 
-Los hallazgos que aparezcan se corrigen en un PR nuevo con la clave de la historia y quedan enlazados aquí.
+Los hallazgos que aparezcan se corrigen en un PR nuevo con la clave de la historia. El registro de aceptación da por revisado un PR con
+«OBSERVACIONES» cuando un PR posterior de la misma historia (su corrección) queda aprobado por alguien distinto del autor.
+
+## Observaciones de la revisión de Bayron (28/11/2026)
+
+| PR | Historia | Observaciones | Corrección |
+|---|---|---|---|
+| Backend #89 | TE-169 | Producción recibía 403 al consultar la liquidación para reprocesar; 4 operaciones nuevas sin auditoría; el cierre sobrescribía tallas repetidas; consultas por fila en pendientes y reprocesables | Rama  (además corrige la lista de marras por ingresar, que salía vacía) |
+| Backend #85 | TE-176 | La búsqueda revelaba códigos de módulos sin permiso; el encabezado del lote mostraba la referencia sin  | Misma rama, con su prueba de cada caso |

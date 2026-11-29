@@ -74,6 +74,7 @@ def evaluate(story, prs_by_repo, dirs):
     review_ok = (review.get("resultado") or "").upper() in ("APROBADA", "APROBADO")
     json_login = LOGINS.get(review.get("revisor"))
     own, main, reviewers, unreviewed = [], [], set(), []
+    approved_dates, observed = [], []  # PR aprobados (fecha de merge) y PR con observaciones pendientes de su corrección
     for repo, prs in prs_by_repo.items():
         for pr in prs:
             if not keys & pr["claves"]:
@@ -85,12 +86,18 @@ def evaluate(story, prs_by_repo, dirs):
                 by_json = review_ok and json_login and json_login != pr["author"]["login"]
                 if pr["aprobado_por"] or by_comment or by_json:
                     reviewers.update(pr["aprobado_por"] or by_comment or {f"{review['revisor']} ({review.get('fecha') or 's. f.'})"})
+                    approved_dates.append(pr.get("mergedAt") or "")
+                elif any(result.startswith("OBSERVACI") for _login, _day, result in pr["revision_posterior"]):
+                    observed.append((label, pr.get("mergedAt") or ""))
                 else:
                     unreviewed.append(label)
             elif pr["baseRefName"] == "main":
                 main.append(f"{repo[0].upper()}#{pr['number']}")
     commits = story.get("commits") or {}
     merged_without_pr = bool(commits) and all(in_main(dirs[repo], sha) for repo, shas in commits.items() for sha in shas)
+    # Un PR con observaciones queda cerrado cuando un PR posterior de la misma historia (su corrección) quedó aprobado.
+    corrected = [label for label, merged in observed if any(day > merged for day in approved_dates)]
+    unreviewed += [f"{label} (observaciones sin corregir)" for label, _merged in observed if label not in corrected]
     reviewed = (bool(own) and not unreviewed) or (not own and review_ok)
     integrated = bool(main) or merged_without_pr
     accepted = bool(story.get("aceptacion_po"))
@@ -110,6 +117,7 @@ def evaluate(story, prs_by_repo, dirs):
     return {
         "pr_propio": ", ".join(own) or ("sin PR propio (merge directo)" if merged_without_pr else "—"),
         "revision": (f"{review.get('tipo', 'documentada')}: {', '.join(sorted(reviewers)) or review.get('revisor', 'por asignar')}"
+                     + (f" · observaciones corregidas en un PR posterior: {', '.join(corrected)}" if corrected else "")
                      + (f" · sin revisar: {', '.join(unreviewed)}" if unreviewed else "")
                      + ("" if reviewed or unreviewed else " · pendiente")),
         "main": ", ".join(main) or ("dentro de otro PR" if merged_without_pr else "—"),

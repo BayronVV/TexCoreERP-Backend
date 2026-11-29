@@ -49,5 +49,13 @@ nav:
       - Despliegue en Render: despliegue-render.md
       - Calidad y cobertura de pruebas: calidad-y-cobertura.md
       - Guion de sustentación: guion-sustentacion.md
+  - Gestión del proyecto:
+      - Definición de Hecho: gestion/definicion-de-hecho.md
+      - Registro de aceptación: gestion/registro-de-aceptacion.md
+      - Revisión retroactiva: gestion/revision-retroactiva.md
+      - Acta del cambio de alcance (Sprint 3): gestion/acta-cambio-alcance-sprint-3.md
+      - Capacidad y compromiso: gestion/capacidad-y-compromiso.md
+      - Regla de cambios de alcance: gestion/regla-cambios-de-alcance.md
+      - Deuda técnica clasificada: gestion/deuda-tecnica-clasificada.md
   - Manual de usuario: manual-de-usuario.md
   - Ficha técnica: ficha-tecnica.md

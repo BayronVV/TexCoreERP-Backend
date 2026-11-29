@@ -1,0 +1,452 @@
+{
+ "_comentario": "Datos de cada historia para el registro de aceptación (TE-186). Lo que sale de GitHub (PR, aprobaciones, integración) lo agrega tools/dod/registro.py; aquí va lo que GitHub no sabe: criterios, pruebas, commits sin PR propio, la revisión documentada y la aceptación del PO (la llena el PO con la fecha). Ningún PR fusionado tiene aprobación en GitHub y un PR ya fusionado no se puede aprobar, así que la revisión de cada historia se documenta aquí: revisor distinto del autor, fecha y resultado (APROBADA u OBSERVACIONES).",
+ "historias": [
+  {
+   "clave": "TE-57",
+   "hu": "HU 5.1",
+   "titulo": "Factura de salida a lavandería",
+   "sprint": 3,
+   "puntos": 3,
+   "asignado": "Bayron Vargas",
+   "criterios": "docs/modulos.md (Lavandería: remisión)",
+   "pruebas": [
+    "apps/production/test_remisiones.py"
+   ],
+   "commits": {
+    "backend": [
+     "a8e803f"
+    ],
+    "frontend": [
+     "5636595",
+     "b1a5604"
+    ]
+   },
+   "revision": {
+    "tipo": "retroactiva (sin PR propio)",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-10-23"
+  },
+  {
+   "clave": "TE-58",
+   "hu": "HU 5.2",
+   "titulo": "Recepción de lavandería",
+   "sprint": 3,
+   "puntos": 3,
+   "asignado": "Bayron Vargas",
+   "criterios": "docs/modulos.md (Lavandería: recepción con cotejo)",
+   "pruebas": [
+    "apps/production/test_recepcion_lavanderia.py",
+    "laundryReception.test.js"
+   ],
+   "commits": {
+    "backend": [
+     "28e3625"
+    ],
+    "frontend": [
+     "4c29813"
+    ]
+   },
+   "revision": {
+    "tipo": "retroactiva (sin PR propio)",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-10-30"
+  },
+  {
+   "clave": "TE-59",
+   "hu": "HU 6.1",
+   "titulo": "Registro de marras y calidad",
+   "sprint": 3,
+   "puntos": 3,
+   "asignado": "Santiago Rozo",
+   "criterios": "docs/modulos.md (Control de calidad)",
+   "pruebas": [
+    "apps/quality/test_calidad.py",
+    "quality.test.js"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
+    "revisor": "Bayron Vargas",
+    "fecha": null,
+    "resultado": null
+   },
+   "aceptacion_po": "2026-11-03"
+  },
+  {
+   "clave": "TE-60",
+   "hu": "HU 6.2",
+   "titulo": "Ingreso a inventario final",
+   "sprint": 3,
+   "puntos": 3,
+   "asignado": "Carlos Beltrán",
+   "criterios": "docs/modulos.md (Producto terminado: ingreso)",
+   "pruebas": [
+    "apps/finished/test_terminado.py",
+    "finished.test.js"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
+    "revisor": "Bayron Vargas",
+    "fecha": null,
+    "resultado": null
+   },
+   "aceptacion_po": "2026-11-03"
+  },
+  {
+   "clave": "TE-61",
+   "hu": "HU 6.3",
+   "titulo": "Ajuste manual de inventario",
+   "sprint": 3,
+   "puntos": 2,
+   "asignado": "Adrián Ortiz",
+   "criterios": "docs/modulos.md (Producto terminado: ajuste manual)",
+   "pruebas": [
+    "apps/finished/test_ajustes.py",
+    "finished.test.js"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
+    "revisor": "Bayron Vargas",
+    "fecha": null,
+    "resultado": null
+   },
+   "aceptacion_po": "2026-11-03"
+  },
+  {
+   "clave": "TE-62",
+   "hu": "HU 7.1",
+   "titulo": "Facturación y descuento",
+   "sprint": 3,
+   "puntos": 8,
+   "asignado": "Adrián Ortiz",
+   "criterios": "docs/modulos.md (Ventas: factura POS)",
+   "pruebas": [
+    "apps/sales/test_ventas.py",
+    "sales.test.js"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
+    "revisor": "Bayron Vargas",
+    "fecha": null,
+    "resultado": null
+   },
+   "aceptacion_po": "2026-11-05"
+  },
+  {
+   "clave": "TE-63",
+   "hu": "HU 7.2",
+   "titulo": "Gestión de guías de envío",
+   "sprint": 3,
+   "puntos": 5,
+   "asignado": "Adrián Ortiz",
+   "criterios": "docs/modulos.md (Envíos)",
+   "pruebas": [
+    "apps/shipping/test_envios.py",
+    "apps/shipping/test_rastreo.py",
+    "shipping.test.js"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
+    "revisor": "Bayron Vargas",
+    "fecha": null,
+    "resultado": null
+   },
+   "aceptacion_po": "2026-11-08"
+  },
+  {
+   "clave": "TE-64",
+   "hu": "HU 7.3",
+   "titulo": "Control de pagos contraentrega",
+   "sprint": 3,
+   "puntos": 3,
+   "asignado": "Santiago Rozo",
+   "criterios": "docs/modulos.md (Cartera y pagos contraentrega)",
+   "pruebas": [
+    "apps/sales/test_ventas.py",
+    "apps/shipping/test_cartera_guias.py",
+    "sales.test.js"
+   ],
+   "commits": {
+    "backend": [
+     "2d28334"
+    ],
+    "frontend": [
+     "fe3140e"
+    ]
+   },
+   "revision": {
+    "tipo": "retroactiva (sin PR propio)",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-07"
+  },
+  {
+   "clave": "TE-65",
+   "hu": "HU 7.4",
+   "titulo": "Tablero de reportes gerenciales",
+   "sprint": 3,
+   "puntos": 5,
+   "asignado": "Carlos Beltrán",
+   "criterios": "docs/modulos.md (Reportes gerenciales)",
+   "pruebas": [
+    "apps/reports/test_reportes.py",
+    "reports.test.js"
+   ],
+   "commits": {
+    "backend": [
+     "f5977be"
+    ],
+    "frontend": [
+     "a8bf1f0"
+    ]
+   },
+   "revision": {
+    "tipo": "retroactiva (sin PR propio)",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-07"
+  },
+  {
+   "clave": "TE-169",
+   "hu": "HU 6.4",
+   "titulo": "Valoración y liquidación de marras",
+   "sprint": 4,
+   "puntos": 5,
+   "asignado": "Adrián Ortiz",
+   "criterios": "Jira TE-169 (3 escenarios) y docs/modulos.md (Marras)",
+   "pruebas": [
+    "apps/finished/test_marras.py",
+    "marras.test.js",
+    "sales.test.js"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
+    "revisor": "Bayron Vargas",
+    "fecha": null,
+    "resultado": null
+   },
+   "aceptacion_po": "2026-11-28"
+  },
+  {
+   "clave": "TE-170",
+   "hu": "HU 6.5",
+   "titulo": "Unificación de existencias de producto terminado",
+   "sprint": 4,
+   "puntos": 3,
+   "asignado": "Bayron Vargas",
+   "criterios": "Jira TE-170",
+   "pruebas": [
+    "apps/inventory/test_unificacion_pt.py"
+   ],
+   "revision": {
+    "tipo": "posterior al merge",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-26"
+  },
+  {
+   "clave": "TE-171",
+   "hu": "HU 5.3",
+   "titulo": "Retiro de la salida a lavandería provisional",
+   "sprint": 4,
+   "puntos": 2,
+   "asignado": "Bayron Vargas",
+   "criterios": "Jira TE-171",
+   "pruebas": [
+    "apps/inventory/tests.py"
+   ],
+   "revision": {
+    "tipo": "posterior al merge",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-20"
+  },
+  {
+   "clave": "TE-172",
+   "hu": "HU 5.4",
+   "titulo": "Lavandería confiable",
+   "sprint": 4,
+   "puntos": 3,
+   "asignado": "Bayron Vargas",
+   "criterios": "Jira TE-172",
+   "pruebas": [
+    "apps/production/test_recepcion_lavanderia.py",
+    "apps/core/test_postgres.py"
+   ],
+   "revision": {
+    "tipo": "posterior al merge",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-25"
+  },
+  {
+   "clave": "TE-173",
+   "hu": "HU 7.5",
+   "titulo": "Coherencia entre cartera y guías",
+   "sprint": 4,
+   "puntos": 3,
+   "asignado": "Adrián Ortiz",
+   "criterios": "Jira TE-173",
+   "pruebas": [
+    "apps/shipping/test_cartera_guias.py"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (Adrián revisa los PR de Bayron; Bayron, los de Adrián)",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-27"
+  },
+  {
+   "clave": "TE-174",
+   "hu": "HU 4.7",
+   "titulo": "Costo de fábrica calculado desde la producción",
+   "sprint": 4,
+   "puntos": 3,
+   "asignado": "Carlos Beltrán",
+   "criterios": "Jira TE-174",
+   "pruebas": [
+    "apps/sales/test_costo_fabrica.py"
+   ],
+   "revision": {
+    "tipo": "posterior al merge",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-25"
+  },
+  {
+   "clave": "TE-175",
+   "hu": "HU 1.5",
+   "titulo": "Bloqueo por intentos y auditoría",
+   "sprint": 4,
+   "puntos": 3,
+   "asignado": "Adrián Ortiz",
+   "criterios": "Jira TE-175",
+   "pruebas": [
+    "apps/users/test_bloqueo.py",
+    "apps/users/test_auditoria.py",
+    "apps/users/test_accesos.py"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
+    "revisor": "Bayron Vargas",
+    "fecha": null,
+    "resultado": null
+   },
+   "aceptacion_po": "2026-11-23"
+  },
+  {
+   "clave": "TE-176",
+   "hu": "HU 7.6",
+   "titulo": "Trazabilidad de punta a punta",
+   "sprint": 4,
+   "puntos": 5,
+   "asignado": "Santiago Rozo",
+   "criterios": "Jira TE-176",
+   "pruebas": [
+    "apps/reports/test_trazabilidad.py",
+    "trace.test.js"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (comentario de Bayron en cada PR)",
+    "revisor": "Bayron Vargas",
+    "fecha": null,
+    "resultado": null
+   },
+   "aceptacion_po": "2026-11-27"
+  },
+  {
+   "clave": "TE-177",
+   "hu": "HU 7.7",
+   "titulo": "Filtros avanzados y devoluciones en reportes",
+   "sprint": 4,
+   "puntos": 3,
+   "asignado": "Carlos Beltrán",
+   "criterios": "Jira TE-177",
+   "pruebas": [
+    "apps/reports/test_filtros_y_devoluciones.py",
+    "usePersistedFilters.test.js"
+   ],
+   "revision": {
+    "tipo": "posterior al merge",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-27"
+  },
+  {
+   "clave": "TE-178",
+   "hu": "HU 2.5",
+   "titulo": "Órdenes de compra con aprobación independiente",
+   "sprint": 4,
+   "puntos": 2,
+   "asignado": "Santiago Rozo",
+   "criterios": "Jira TE-178",
+   "pruebas": [
+    "apps/purchasing/test_ordenes_compra.py",
+    "apps/purchasing/test_recepciones.py"
+   ],
+   "revision": {
+    "tipo": "posterior al merge",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": "2026-11-19"
+  },
+  {
+   "clave": "TE-184",
+   "hu": "QoL",
+   "titulo": "Calidad de vida (subtareas TE-179 a TE-183 y TE-185 a TE-189)",
+   "sprint": 4,
+   "puntos": 8,
+   "asignado": "Bayron Vargas",
+   "criterios": "Jira TE-184 y sus subtareas",
+   "pruebas": [
+    "apps/core/tests.py",
+    "apps/core/test_postgres.py",
+    "apps/core/test_e2e_sustentacion.py",
+    "apps/core/test_reinicio_demo.py",
+    "apps/core/test_libros.py"
+   ],
+   "subtareas": [
+    "TE-179",
+    "TE-180",
+    "TE-181",
+    "TE-182",
+    "TE-183",
+    "TE-185",
+    "TE-186",
+    "TE-187",
+    "TE-188",
+    "TE-189"
+   ],
+   "revision": {
+    "tipo": "posterior al merge (Adrián revisa los PR de Bayron; Bayron, los de Adrián)",
+    "revisor": "Adrián Ortiz",
+    "fecha": "2026-11-28",
+    "resultado": "APROBADA"
+   },
+   "aceptacion_po": null
+  }
+ ]
+}

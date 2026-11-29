@@ -33,6 +33,13 @@ REVIEW_RESULT = re.compile(r"Resultado:\s*\**\s*([A-ZÁÉÍÓÚ]+)", re.IGNORECA
 LOGINS = {"Adrián Ortiz": "AdrianOrtizUFPS", "Bayron Vargas": "BayronVV"}
 
 
+def colombia_day(timestamp):
+    """Día en hora de Colombia (UTC-5) de una marca de tiempo ISO de GitHub."""
+    from datetime import datetime, timedelta
+
+    return (datetime.fromisoformat(timestamp.replace("Z", "+00:00")) - timedelta(hours=5)).date().isoformat()
+
+
 def review_comments(pr):
     """Revisiones posteriores al merge dejadas como comentario del PR por alguien distinto del autor: [(usuario, fecha, resultado)]."""
     author = pr["author"]["login"]
@@ -42,7 +49,7 @@ def review_comments(pr):
         if login == author or not REVIEW_MARK.search(body):
             continue
         result = REVIEW_RESULT.search(body)
-        found.append((login, comment["createdAt"][:10], (result.group(1) if result else "").upper()))
+        found.append((login, colombia_day(comment["createdAt"]), (result.group(1) if result else "").upper()))
     return found
 
 
@@ -86,7 +93,7 @@ def evaluate(story, prs_by_repo, dirs):
                 by_json = review_ok and json_login and json_login != pr["author"]["login"]
                 if pr["aprobado_por"] or by_comment or by_json:
                     reviewers.update(pr["aprobado_por"] or by_comment or {f"{review['revisor']} ({review.get('fecha') or 's. f.'})"})
-                    approved_dates.append((pr.get("mergedAt") or "")[:10])
+                    approved_dates.append(colombia_day(pr["mergedAt"]) if pr.get("mergedAt") else "")
                 elif any(result.startswith("OBSERVACI") for _login, _day, result in pr["revision_posterior"]):
                     # la corrección es un PR fusionado después del comentario con las observaciones
                     noted = max(day for _login, day, result in pr["revision_posterior"] if result.startswith("OBSERVACI"))

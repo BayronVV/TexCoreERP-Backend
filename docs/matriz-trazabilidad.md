@@ -4,6 +4,55 @@ Trazabilidad completa de **requerimiento (RF / RNF) → caso de uso (CU) → his
 
 ---
 
+## 0. Línea base de requerimientos
+
+Fuente: documento «Historias de Usuario y Requerimientos TEXCORE» (HU01 a HU10). Las tablas de esta matriz usan esta numeración, y `apps/core/test_matriz_rf.py` comprueba que cada RF aparezca en la sección 1 y que no se citen RF inexistentes.
+
+| RF | Módulo | Requerimiento |
+|---|---|---|
+| RF01 | Seguridad y Usuarios | Identificar y autenticar a los usuarios mediante credenciales. |
+| RF02 | Seguridad y Usuarios | Recuperar contraseñas en caso de olvido. |
+| RF03 | Seguridad y Usuarios | Gestionar usuarios, definir roles y asignar permisos de acceso. |
+| RF04 | Inventario de Materias Primas | Registrar, actualizar y clasificar a los proveedores. |
+| RF05 | Inventario de Materias Primas | Registrar materias primas, referencias y existencias actuales. |
+| RF06 | Inventario de Materias Primas | Registrar entradas formales al almacén y salidas hacia producción. |
+| RF07 | Inventario de Materias Primas | Establecer niveles mínimos de inventario y generar alertas automáticas. |
+| RF08 | Fichas Técnicas | Registrar referencias de jean (diseño, talla, color, tipo de tela). |
+| RF09 | Fichas Técnicas | Definir una ficha técnica con los estándares de materia prima por unidad. |
+| RF10 | Producción y Trazabilidad | Verificar disponibilidad de materiales en inventario antes de iniciar órdenes. |
+| RF11 | Producción y Trazabilidad | Generar órdenes de producción con un código único y cantidad solicitada. |
+| RF12 | Producción y Trazabilidad | Dividir órdenes por lotes asignando un identificador único. |
+| RF13 | Producción y Trazabilidad | Registrar el inicio, la finalización y el tiempo utilizado por etapa. |
+| RF14 | Producción y Trazabilidad | Asociar el operario y la maquinaria encargada a cada operación y lote. |
+| RF15 | Producción y Trazabilidad | Consultar el estado de cada orden (planeada, en proceso, pausa, terminada). |
+| RF16 | Producción y Trazabilidad | Calcular los costos asociados al proceso productivo y actividades de reproceso. |
+| RF17 | Procesos Externos | Emitir factura de salida para documentar cantidades enviadas a lavandería. |
+| RF18 | Procesos Externos | Asentar factura de entrada para registrar prendas devueltas de lavandería. |
+| RF19 | Control de Calidad | Definir criterios de calidad por etapa o por referencia de prenda. |
+| RF20 | Control de Calidad | Registrar las cantidades exactas recibidas, procesadas y defectuosas (marras). |
+| RF21 | Producto Terminado | Ingresar el inventario final organizado estrictamente por referencia y por talla. |
+| RF22 | Producto Terminado | Permitir edición manual del inventario para ajustar discrepancias físicas. |
+| RF23 | Ventas y Despachos | Descontar automáticamente prendas del inventario al generar una factura. |
+| RF24 | Ventas y Despachos | Gestionar despachos, generar guías y monitorear el estado de los paquetes. |
+| RF25 | Ventas y Despachos | Rastrear financieramente la modalidad contraentrega para asentar desembolsos. |
+| RF26 | Reportes | Generar reportes exportables de inventario, producción, calidad y costos. |
+| RF27 | Reportes | Filtrar información por fechas, órdenes, referencias, lotes y responsables. |
+
+| RNF | Atributo | Requerimiento | Meta medible | Prueba / evidencia | Resultado |
+|---|---|---|---|---|---|
+| RNF01 | Seguridad y Auditoría | Regular el acceso a las funcionalidades estrictamente según el rol y permisos. | El 100 % de las rutas de la API exige sesión y permiso | `test_permisos_rutas` (134 rutas: 401 sin token y 403 sin permiso); en producción, las rutas protegidas responden 401 sin token | Cumple |
+| RNF02 | Seguridad y Auditoría | Conservar un registro (log) de operaciones para trazabilidad y auditoría interna. | Toda operación crítica queda registrada y no se puede borrar | 36 operaciones auditadas (`apps/users/audit.py`), accesos y bloqueo (TE-175); libros de movimientos de solo inserción con triggers (TE-188) | Cumple |
+| RNF03 | Rendimiento | Responder a cada operación preferiblemente en un tiempo menor a 3 segundos. | < 3 s por operación | Producción, 29/11/2026: `/api/health/db/` mediana 0,23 s y p95 0,25 s (n = 20). Excepción: el primer acceso tras 15 min sin uso tarda unos 50 s por el plan gratuito de Render | Cumple (salvo el arranque en frío) |
+| RNF04 | Rendimiento | Generar reportes complejos de forma paralela sin afectar el rendimiento operativo. | Los reportes no bloquean la operación | Vistas SQL materializadas que se refrescan aparte (`reportes_mv_*`, `ReporteRefrescarVistasView`); paginación y número de consultas constante (`test_reportes`) | Cumple |
+| RNF05 | Usabilidad | Contar con interfaces intuitivas, texto legible y navegación consistente. | Navegación y estilo iguales en todos los módulos | Componentes y estilos compartidos, mensajes de error en español sin datos simulados (`uiErrorHandling.test.js`), manual de usuario. Sin prueba con usuarios finales (SUS) | Parcial: no se midió con usuarios |
+| RNF06 | Usabilidad | Disponer las operaciones en menús y flujos lógicos fácilmente identificables. | El menú muestra solo lo que el rol puede usar | Menú armado con los permisos del rol (`modules.js`, `modules.test.js`) | Cumple |
+| RNF07 | Portabilidad | Adaptarse de forma responsiva a dispositivos móviles, tablets y computadores. | Sin desborde horizontal a 390 px | Capturas a 390 px del inicio de sesión y de pantallas con datos en producción | Cumple |
+| RNF08 | Portabilidad | Funcionar en navegadores web y desplegarse en infraestructura local o en la nube. | Navegador moderno; nube y local | Desplegado en Render y Supabase; instalación local documentada (README y manual del sistema) | Cumple |
+| RNF09 | Mantenibilidad | Estar desarrollado bajo arquitectura modular y con el código debidamente documentado. | Módulos separados, linter y cobertura ≥ 85 % | 11 apps de Django, Ruff y ESLint en el CI, docstrings, cobertura del 95 % | Cumple |
+| RNF10 | Mantenibilidad | Entregar manual técnico, manual de usuario, manual del sistema y ficha técnica. | Los cuatro publicados | GitHub Pages: manual técnico, manual del sistema, manual de usuario y ficha técnica | Cumple |
+
+---
+
 ## 1. Historias de producto entregadas (Sprint 1 a Sprint 4)
 
 | RF / RNF | CU | HU / Jira | Criterios de aceptación (resumen verificable) | Código (Backend y Frontend) | PRs (`TexCoreERP-Backend` / `TexCoreERP-Frontend`) | Pruebas automatizadas |
@@ -12,13 +61,13 @@ Trazabilidad completa de **requerimiento (RF / RNF) → caso de uso (CU) → his
 | **RF02** | CU-02 | **HU 1.3** (`TE-43`) | Enlace temporal de 15 min (SHA-256), uso único, invalida anteriores y cierra sesiones abiertas; límite 5/hora IP | `apps/users/password_reset.py`, `src/components/Auth/` | Backend PR #4 / Frontend | `apps/users/tests.py` |
 | **RF03, RNF01** | CU-03 | **HU 1.4** (`TE-44`) | Matriz RBAC por módulo (`ver`/`gestionar`), roles base protegidos, delegación sin escalar privilegios ni autoedición | `apps/core/permissions.py`, `apps/users/models.py`, `src/components/Security/` | Backend PR #4 / Frontend | `apps/users/tests.py`, `modules.test.js`, `permissions.test.js` |
 | **RF04, RF05** | CU-04 | **HU 2.1–2.2** (`TE-45`, `TE-46`) | Proveedores con NIT único y archivo/restauración lógica; catálogo de telas/insumos por categoría con imagen | `apps/inventory/` (`views.py`, `catalog`), `CatalogPage.jsx`, `SuppliersPage.jsx` | Backend PR #10 / Frontend | `apps/inventory/test_catalogo.py`, `tests.py` |
-| **RF06–RF09** | CU-05 | **HU 2.3–2.4** (`TE-47`, `TE-48`) | Ingresos y órdenes de salida con kardex inmutable (`saldo_antes`/`saldo_despues`), evidencias, alertas mínimo y CPP | `apps/inventory/services.py`, `InventoryPage.jsx` | Backend PR #6 / Frontend | `apps/inventory/tests.py`, `test_costos.py`, `test_ordenes_referencia.py`, `orderLines.test.js` |
+| **RF05–RF07** | CU-05 | **HU 2.3–2.4** (`TE-47`, `TE-48`) | Ingresos y órdenes de salida con kardex inmutable (`saldo_antes`/`saldo_despues`), evidencias, alertas mínimo y CPP | `apps/inventory/services.py`, `InventoryPage.jsx` | Backend PR #6 / Frontend | `apps/inventory/tests.py`, `test_costos.py`, `test_ordenes_referencia.py`, `orderLines.test.js` |
 | **RF06, RNF01** | CU-05b | **HU 2.5** (`TE-178`) | Flujo completo de compras: creación (Producción) → aprobación independiente (Gerente) → recepción con tolerancia (Almacenista) | `apps/purchasing/` (`services.py`, `views.py`), `PurchaseOrdersPage.jsx` | Backend PR #62 / Frontend PR #57 | `apps/purchasing/test_ordenes_compra.py`, `test_recepciones.py`, `purchasing.test.js` |
-| **RF10, RF11** | CU-06 | **HU 3.1–3.2** (`TE-49`, `TE-50`) | Referencias de jean con variantes talla×color e imágenes; ficha técnica de consumo por prenda con merma y PDF | `apps/references/` (`models.py`, `fichas.py`), `ReferencesPage.jsx`, `FichaModal.jsx` | Backend PR #16, #18 / Frontend | `apps/references/tests.py`, `test_ficha.py`, `variants.test.js`, `fichaRows.test.js` |
-| **RF12** | CU-07 | **HU 4.1** (`TE-51`) | Simulación de producción contra existencias reales: máximo producible, cuello de botella y cobertura por lote | `apps/production/services.py` (`simulate`), `OrdersPage.jsx` | Backend PR #20 / Frontend | `apps/production/tests.py` |
-| **RF13** | CU-08 | **HU 4.2** (`TE-52`) | Orden de producción con lotes/tallas, bloqueo `select_for_update` ante carreras (H01), anulación reversible e historial | `apps/production/services.py`, `models.py`, `OrdersPage.jsx`, `lotSplit.js` | Backend PR #23, #25 / Frontend | `apps/production/test_ordenes.py` (`ConcurrencyOrderTests`), `lotSplit.test.js`, `lotSizes.test.js` |
-| **RF14** | CU-09 | **HU 4.3** (`TE-53`) | Control de tiempos por etapa (Corte, Confección, Terminación): inicio, pausa, reanudación, fin y duración neta | `apps/production/tracking.py`, `LotTrackingModal.jsx` | Backend PR #27 / Frontend | `apps/production/test_tiempos.py`, `lotTracking.test.js` |
-| **RF14b** | CU-10 | **HU 4.4** (`TE-54`) | Operarios y máquinas asignables por etapa con detección de ocupación viva e historial de asignaciones | `apps/production/resources.py`, `ResourcesPage.jsx` | Backend PR #33 / Frontend | `apps/production/test_recursos.py`, `resources.test.js` |
+| **RF08, RF09** | CU-06 | **HU 3.1–3.2** (`TE-49`, `TE-50`) | Referencias de jean con variantes talla×color e imágenes; ficha técnica de consumo por prenda con merma y PDF | `apps/references/` (`models.py`, `fichas.py`), `ReferencesPage.jsx`, `FichaModal.jsx` | Backend PR #16, #18 / Frontend | `apps/references/tests.py`, `test_ficha.py`, `variants.test.js`, `fichaRows.test.js` |
+| **RF10** | CU-07 | **HU 4.1** (`TE-51`) | Simulación de producción contra existencias reales: máximo producible, cuello de botella y cobertura por lote | `apps/production/services.py` (`simulate`), `OrdersPage.jsx` | Backend PR #20 / Frontend | `apps/production/tests.py` |
+| **RF11, RF12** | CU-08 | **HU 4.2** (`TE-52`) | Orden de producción con lotes/tallas, bloqueo `select_for_update` ante carreras (H01), anulación reversible e historial | `apps/production/services.py`, `models.py`, `OrdersPage.jsx`, `lotSplit.js` | Backend PR #23, #25 / Frontend | `apps/production/test_ordenes.py` (`ConcurrencyOrderTests`), `lotSplit.test.js`, `lotSizes.test.js` |
+| **RF13** | CU-09 | **HU 4.3** (`TE-53`) | Control de tiempos por etapa (Corte, Confección, Terminación): inicio, pausa, reanudación, fin y duración neta | `apps/production/tracking.py`, `LotTrackingModal.jsx` | Backend PR #27 / Frontend | `apps/production/test_tiempos.py`, `lotTracking.test.js` |
+| **RF14** | CU-10 | **HU 4.4** (`TE-54`) | Operarios y máquinas asignables por etapa con detección de ocupación viva e historial de asignaciones | `apps/production/resources.py`, `ResourcesPage.jsx` | Backend PR #33 / Frontend | `apps/production/test_recursos.py`, `resources.test.js` |
 | **RF15** | CU-11 | **HU 4.5** (`TE-55`) | Tablero Kanban por estado derivado, alertas de lotes detenidos y rechazo API 400 si se intenta salto inválido (H03) | `apps/production/monitor.py`, `MonitorPage.jsx` | Backend PR #29 / Frontend | `apps/production/test_monitor.py`, `monitorBoard.test.js` |
 | **RF16** | CU-12 | **HU 4.6** (`TE-56`) | Tarifas de mano de obra por fecha de ejecución, costo real/provisional de materiales + MO y advertencias | `apps/production/costing.py`, `OrderSettlementPage.jsx` | Backend PR #31 / Frontend | `apps/production/test_costos.py`, `costSettlement.test.js` |
 | **RF16, RF23** | CU-12b | **HU 4.7** (`TE-174`) | Costo de fábrica sugerido promedio ponderado 90 días (materiales + MO + lavandería ÷ aptas), alerta, historial y permiso Gerente | `apps/sales/pricing.py`, `PricesPage.jsx` | Backend PR #73 / Frontend PR #66 | `apps/sales/test_costo_fabrica.py`, `sales.test.js` |

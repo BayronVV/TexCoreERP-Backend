@@ -204,7 +204,7 @@ SPECTACULAR_SETTINGS = {
         "**Authorize** (esquema Bearer). Cada ruta exige un permiso por rol (RNF01): sin él la "
         "API responde 403; sin sesión, 401."
     ),
-    "VERSION": "Sprint 1",
+    "VERSION": "1.0 (Sprint 4)",
     "SERVE_INCLUDE_SCHEMA": False,
     # Agrupa las rutas por módulo: /api/inventario/... -> «inventario», /api/users/... -> «users»
     "SCHEMA_PATH_PREFIX": r"/api",

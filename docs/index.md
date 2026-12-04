@@ -52,7 +52,7 @@ Los datos que hay hoy en los servidores de Render son **simulados**: sirven para
 | Instalarlo, configurarlo o ejecutar pruebas en vivo | **Manual del sistema**: [instalación y operación](manual-del-sistema.md), [despliegue en Render](despliegue-render.md), [calidad y cobertura](calidad-y-cobertura.md), **[guion de sustentación](guion-sustentacion.md)** |
 | Aprender a usarlo | **[Manual de usuario](manual-de-usuario.md)** |
 | Un resumen de datos técnicos | **[Ficha técnica](ficha-tecnica.md)** |
-| Revisar la gestión: Definición de Hecho, aceptación por historia, capacidad y deuda técnica | **Gestión del proyecto**: [Definición de Hecho](gestion/definicion-de-hecho.md), [registro de aceptación](gestion/registro-de-aceptacion.md), [revisión retroactiva](gestion/revision-retroactiva.md), [acta del cambio de alcance del Sprint 3](gestion/acta-cambio-alcance-sprint-3.md), [capacidad y compromiso](gestion/capacidad-y-compromiso.md), [regla de cambios de alcance](gestion/regla-cambios-de-alcance.md), [deuda técnica clasificada](gestion/deuda-tecnica-clasificada.md) |
+| Revisar la gestión: Definición de Hecho, aceptación por historia, capacidad y deuda técnica | **Gestión del proyecto**: [sprints 0 a 4](sprints.md), [Definición de Hecho](gestion/definicion-de-hecho.md), [registro de aceptación](gestion/registro-de-aceptacion.md), [revisión retroactiva](gestion/revision-retroactiva.md), [acta del cambio de alcance del Sprint 3](gestion/acta-cambio-alcance-sprint-3.md), [capacidad y compromiso](gestion/capacidad-y-compromiso.md), [regla de cambios de alcance](gestion/regla-cambios-de-alcance.md), [deuda técnica clasificada](gestion/deuda-tecnica-clasificada.md) |
 
 ## Enlaces
 

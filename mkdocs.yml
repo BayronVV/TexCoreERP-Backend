@@ -51,6 +51,7 @@ nav:
       - Calidad y cobertura de pruebas: calidad-y-cobertura.md
       - Guion de sustentación: guion-sustentacion.md
   - Gestión del proyecto:
+      - Sprints (0 a 4): sprints.md
       - Definición de Hecho: gestion/definicion-de-hecho.md
       - Registro de aceptación: gestion/registro-de-aceptacion.md
       - Revisión retroactiva: gestion/revision-retroactiva.md

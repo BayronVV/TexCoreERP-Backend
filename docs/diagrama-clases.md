@@ -4,13 +4,15 @@ Los diagramas de casos de uso, de secuencia del flujo crítico y de despliegue e
 
 Modelo de análisis **Interfaz (`<<boundary>>`) – Control (`<<control>>`) – Entidad (`<<entity>>`)** para todos los módulos de negocio de TexCore ERP, con su correspondencia verificada frente a las clases reales en React (Frontend) y Django / DRF (Backend).
 
+Las clases «control» (por ejemplo, `ProductionController`) y los grupos de pantallas (por ejemplo, `EntryAdjustmentPages`) son nombres del modelo de análisis, no clases del código. La vista, el servicio o el modelo real que realiza cada una está en la [sección 4](#4-correspondencia-exacta-con-el-codigo-del-sistema).
+
 ---
 
 ## 1. Seguridad, Inventario y Compras
 
 ```mermaid
 classDiagram
-    class LoginPage {
+    class Login {
         <<boundary>>
     }
     class UsersPage {
@@ -19,7 +21,7 @@ classDiagram
     class InventoryPage {
         <<boundary>>
     }
-    class PurchaseOrdersPage {
+    class OrdersPage {
         <<boundary>>
     }
 
@@ -78,10 +80,10 @@ classDiagram
         +estado
     }
 
-    LoginPage --> AuthController
+    Login --> AuthController
     UsersPage --> SecurityController
     InventoryPage --> InventoryService
-    PurchaseOrdersPage --> PurchasingService
+    OrdersPage --> PurchasingService
 
     AuthController --> CustomUser
     SecurityController --> CustomUser
@@ -101,7 +103,7 @@ classDiagram
     class ReferencesPage {
         <<boundary>>
     }
-    class OrdersPage {
+    class LotsMasterPage {
         <<boundary>>
     }
     class MonitorPage {
@@ -180,7 +182,7 @@ classDiagram
     }
 
     ReferencesPage --> FichaService
-    OrdersPage --> ProductionController
+    LotsMasterPage --> ProductionController
     MonitorPage --> ProductionController
     OrderSettlementPage --> ProductionController
     LaundryRemissionPage --> LaundryController
@@ -345,11 +347,11 @@ classDiagram
 
 | Módulo | Clases Interfaz (`frontend/src/components/`) | Clases Control (`backend/apps/*/views.py`, `services.py`) | Clases Entidad (`backend/apps/*/models.py`) |
 |---|---|---|---|
-| **Seguridad (`users`)** | `Login.jsx`, `UsersPage.jsx`, `RolesPage.jsx`, `AccessLogsPage.jsx`, `AuditLogsPage.jsx` | `CustomTokenObtainPairView`, `UserListCreateView`, `HasPermission`, `password_reset` | `CustomUser`, `Role`, `ModulePermission`, `RolePermission`, `TokenRecuperacion`, `Acceso`, `Auditoria` |
-| **Inventario (`inventory`)** | `InventoryPage.jsx`, `CatalogPage.jsx`, `SuppliersPage.jsx` | `IngresoView`, `OrdenSalidaListCreateView`, `inventory.services` | `Proveedor`, `Producto`, `Movimiento`, `OrdenSalida`, `OrdenLinea`, `Evidencia`, `Consecutivo` |
-| **Compras (`purchasing`)** | `PurchaseOrdersPage.jsx`, `MerchandiseReceptionPage.jsx` | `OrdenCompraListCreateView`, `OrdenCompraAprobarView`, `purchasing.services` | `OrdenCompra`, `OrdenCompraLinea`, `RecepcionCompra`, `RecepcionCompraLinea` |
-| **Referencias (`references`)** | `ReferencesPage.jsx`, `FichaModal.jsx` | `ReferenciaListCreateView`, `FichaTecnicaView`, `fichas.py` | `Referencia`, `Variante`, `ReferenciaImagen`, `FichaTecnica`, `FichaTecnicaLinea` |
-| **Producción (`production`)** | `OrdersPage.jsx`, `MonitorPage.jsx`, `ResourcesPage.jsx`, `OrderSettlementPage.jsx` | `OrdenProduccionListCreateView`, `LoteAccionView`, `OrdenProduccionCostosView`, `tracking.py`, `costing.py`, `monitor.py`, `resources.py` | `OrdenProduccion`, `Lote`, `LoteTalla`, `EtapaLote`, `EventoEtapa`, `Operario`, `Maquina`, `AsignacionEtapa`, `TarifaManoObra` |
+| **Seguridad (`users`)** | `Login.jsx`, `UsersPage.jsx`, `RolesPage.jsx`, `AccessLogPage.jsx`, `AuditPage.jsx` | `CustomTokenObtainPairView`, `UserListCreateView`, `HasPermission`, `password_reset` | `CustomUser`, `Role`, `ModulePermission`, `RolePermission`, `PasswordResetToken`, `AccessLog`, `AuditRecord` |
+| **Inventario (`inventory`)** | `InventoryPage.jsx`, `CatalogPage.jsx`, `SuppliersPage.jsx` | `IngresoCreateView`, `OrdenListCreateView`, `inventory.services` | `Proveedor`, `Producto`, `Movimiento`, `OrdenSalida`, `OrdenLinea`, `Evidencia`, `Consecutivo` |
+| **Compras (`purchasing`)** | `Purchasing/OrdersPage.jsx`, `ReceptionPage.jsx` | `OrdenCompraListCreateView`, `OrdenCompraAprobarView`, `purchasing.services` | `OrdenCompra`, `LineaCompra`, `Recepcion`, `RecepcionLinea` |
+| **Referencias (`references`)** | `ReferencesPage.jsx`, `FichaForm.jsx` | `ReferenciaListCreateView`, `FichaView`, `fichas.py` | `Referencia`, `Variante`, `ImagenReferencia`, `FichaTecnica`, `FichaLinea` |
+| **Producción (`production`)** | `LotsMasterPage.jsx`, `MonitorPage.jsx`, `ResourcesPage.jsx`, `OrderSettlementPage.jsx` | `OrdenProduccionListCreateView`, `LoteAccionView`, `OrdenProduccionCostosView`, `tracking.py`, `costing.py`, `monitor.py`, `resources.py` | `OrdenProduccion`, `Lote`, `LoteTalla`, `EtapaLote`, `EventoEtapa`, `Operario`, `Maquina`, `AsignacionEtapa`, `TarifaManoObra` |
 | **Lavandería (`production`)** | `LaundryRemissionPage.jsx`, `LaundryReceptionPage.jsx` | `RemisionLavanderiaListCreateView`, `RecepcionLavanderiaListCreateView`, `remisiones_services.py`, `recepcion_services.py` | `RecetaLavado`, `RemisionLavanderia`, `RemisionLote`, `RecepcionLavanderia`, `RecepcionLote` |
 | **Calidad (`quality`)** | `DefectsPage.jsx`, `InspectionsPage.jsx` | `DefectoListCreateView`, `InspeccionListCreateView`, `InspeccionAnularView`, `quality.services`, `valuation.py` | `TipoDefecto`, `Inspeccion`, `MarraDetalle` |
 | **Producto Terminado (`finished`)** | `EntryPage.jsx`, `StockPage.jsx`, `AdjustmentPage.jsx`, `MovementsPage.jsx`, `LiquidationPage.jsx`, `Production/ReworkPage.jsx` | `IngresoListCreateView`, `AjusteListCreateView`, `LiquidacionIngresoListCreateView`, `ReprocesoListCreateView`, `ReprocesoCerrarView`, `finished.services`, `adjustments.py`, `liquidation.py` | `IngresoTerminado`, `IngresoLinea`, `StockTerminado`, `MovimientoTerminado`, `AjusteTerminado`, `AjusteLinea`, `StockMarra`, `IngresoMarra`, `OrdenReproceso`, `ReprocesoLinea`, `MovimientoMarra` |

@@ -116,8 +116,8 @@ demostración. Los `seed_demo_*` sueltos **solo funcionan con `DJANGO_DEBUG=true
 que la aplicación, así que el kardex, los saldos y los códigos quedan coherentes, y son idempotentes: lo que ya existe no se repite.
 
 !!! note "Los datos de los servidores de Render son simulados"
-    La base compartida de desarrollo y de la demostración desplegada en Render (<https://texcore-web.onrender.com>) contiene solo datos de
-    demostración: clientes, facturas, guías, lotes y existencias inventados para mostrar el sistema. Se pueden modificar o completar sin
+    La base de la demostración desplegada en Render (`texcore-prod`, <https://texcore-web.onrender.com>) y la de desarrollo (`texcore-dev`)
+    contienen solo datos de demostración: clientes, facturas, guías, lotes y existencias inventados para mostrar el sistema. Se pueden modificar o completar sin
     riesgo, pero no son información real de una empresa. La siembra nunca toca los usuarios, los roles ni los permisos.
 
 ```bash
